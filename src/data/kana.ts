@@ -30,7 +30,7 @@ const KATAKANA_MAP: Record<string, string> = {
   か: 'カ', き: 'キ', く: 'ク', け: 'ケ', こ: 'コ',
   さ: 'サ', し: 'シ', す: 'ス', せ: 'セ', そ: 'ソ',
   た: 'タ', ち: 'チ', つ: 'ツ', て: 'テ', と: 'ト',
-  な: 'ナ', に: 'ニ', ぬ: 'ヌ', ね: '네', の: 'ノ',
+  な: 'ナ', に: 'ニ', ぬ: 'ヌ', ね: 'ネ', の: 'ノ',
   は: 'ハ', ひ: 'ヒ', ふ: 'フ', へ: 'ヘ', ほ: 'ホ',
   ま: 'マ', み: 'ミ', む: 'ム', め: 'メ', も: 'モ',
   や: 'ヤ', ゆ: 'ユ', よ: 'ヨ',
@@ -53,9 +53,10 @@ function buildKanaAccurate(base: Array<[string, string, string]>, katakana: bool
     else if (i < 25) { row = 'な'; col = KANA_COLS[i - 20]; }
     else if (i < 30) { row = 'は'; col = KANA_COLS[i - 25]; }
     else if (i < 35) { row = 'ま'; col = KANA_COLS[i - 30]; }
-    else if (i < 38) { row = 'や'; col = ['あ', 'ゆ', 'よ'][i - 35]; }
+    else if (i < 38) { row = 'や'; col = ['あ', 'う', 'お'][i - 35]; }
     else if (i < 43) { row = 'ら'; col = KANA_COLS[i - 38]; }
-    else { row = 'わ'; col = ['あ', 'を', 'ん'][i - 43] ?? 'あ'; }
+    else if (i < 45) { row = 'わ'; col = ['あ', 'お'][i - 43]; }
+    else { row = 'わ'; col = ''; }
 
     result.push({
       kana: katakana ? (KATAKANA_MAP[h] ?? h) : h,

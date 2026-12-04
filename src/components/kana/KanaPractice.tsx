@@ -62,7 +62,7 @@ export function KanaPractice({ chars }: KanaPracticeProps) {
             {k.kana}
           </button>
         ))}
-        <span className="ml-1 text-xs font-semibold text-muted">{row} (기본 모음)</span>
+        <span className="ml-1 text-xs font-semibold text-muted">{row}행</span>
       </div>
 
       <div className="mx-auto w-full max-w-sm rounded-card border border-border bg-background p-3 sm:p-4">

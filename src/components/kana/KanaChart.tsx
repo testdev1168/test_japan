@@ -37,16 +37,19 @@ export function KanaChart({ chars, script, onScriptChange }: KanaChartProps) {
         <table className="w-full min-w-0 border-collapse text-center sm:min-w-[420px]">
           <thead>
             <tr>
-              <th className="w-10 px-0.5 py-1.5 text-[10px] font-bold text-muted sm:w-16 sm:px-1 sm:py-2 sm:text-xs"></th>
+              <th className="w-10 px-0.5 py-1.5 text-[10px] font-bold text-muted sm:w-16 sm:px-1 sm:py-2 sm:text-xs">행</th>
               {KANA_COLS.map((col) => (
                 <th key={col} className="px-0.5 py-1.5 text-[10px] font-bold text-muted sm:px-1 sm:py-2 sm:text-xs">
                   {col}단
                 </th>
               ))}
+              <th className="px-0.5 py-1.5 text-[10px] font-bold text-muted sm:px-1 sm:py-2 sm:text-xs">기타</th>
             </tr>
           </thead>
           <tbody>
-            {KANA_ROWS.map((row) => (
+            {KANA_ROWS.map((row) => {
+              const extraCells = chars.filter((k) => k.row === row && k.col === '');
+              return (
               <tr key={row}>
                 <td className="whitespace-nowrap px-0.5 py-0.5 text-[10px] font-bold text-accent sm:px-1 sm:py-1 sm:text-xs">{row}</td>
                 {KANA_COLS.map((col) => {
@@ -58,7 +61,7 @@ export function KanaChart({ chars, script, onScriptChange }: KanaChartProps) {
                     <td key={col} className="px-0.5 py-0.5 sm:px-1 sm:py-1">
                       <button
                         onClick={() => speakJapanese(cell.kana)}
-                        className="flex h-9 w-full min-w-0 flex-col items-center justify-center rounded-button border border-border bg-surface shadow-card transition hover:border-accent hover:bg-accent/5 active:scale-95 sm:h-14 sm:min-w-14"
+                        className="flex h-11 w-full min-w-0 flex-col items-center justify-center rounded-button border border-border bg-surface shadow-card transition hover:border-accent hover:bg-accent/5 active:scale-95 sm:h-14 sm:min-w-14"
                         aria-label={`${cell.kana} 발음 듣기`}
                       >
                         <span className="font-jp text-sm font-bold leading-none text-ink sm:text-xl">{cell.kana}</span>
@@ -67,8 +70,22 @@ export function KanaChart({ chars, script, onScriptChange }: KanaChartProps) {
                     </td>
                   );
                 })}
+                {extraCells.map((cell) => (
+                  <td key={cell.kana} className="px-0.5 py-0.5 sm:px-1 sm:py-1">
+                    <button
+                      onClick={() => speakJapanese(cell.kana)}
+                      className="flex h-11 w-full min-w-0 flex-col items-center justify-center rounded-button border border-border bg-surface shadow-card transition hover:border-accent hover:bg-accent/5 active:scale-95 sm:h-14 sm:min-w-14"
+                      aria-label={`${cell.kana} 발음 듣기`}
+                    >
+                      <span className="font-jp text-sm font-bold leading-none text-ink sm:text-xl">{cell.kana}</span>
+                      <span className="mt-0 text-[8px] font-semibold text-muted sm:mt-0.5 sm:text-[10px]">[{cell.ko}]</span>
+                    </button>
+                  </td>
+                ))}
+                {extraCells.length === 0 && <td className="px-0.5 py-0.5 sm:px-1 sm:py-1" />}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
