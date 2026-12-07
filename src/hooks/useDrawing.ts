@@ -4,6 +4,20 @@ import { useCallback, useRef } from 'react';
 export function useDrawing() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
+  const lastPos = useRef<{ x: number; y: number } | null>(null);
+
+  /** CSS 좌표를 캔버스 내부 좌표로 변환 (해상도 불일치 보정) */
+  const toCanvasPos = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+    };
+  }, []);
 
   const clear = useCallback(() => {
     const canvas = canvasRef.current;
@@ -20,14 +34,18 @@ export function useDrawing() {
     if (!ctx) return;
     drawing.current = true;
     canvas.setPointerCapture(e.pointerId);
-    const rect = canvas.getBoundingClientRect();
+    const pos = toCanvasPos(e);
+    lastPos.current = pos;
     ctx.beginPath();
-    ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.moveTo(pos.x, pos.y);
     ctx.strokeStyle = '#2563eb';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-  }, []);
+    // 시작점도 찍어줌 (한 점만 찍을 때도 보이게)
+    ctx.lineTo(pos.x + 0.01, pos.y + 0.01);
+    ctx.stroke();
+  }, [toCanvasPos]);
 
   const onPointerMove = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawing.current) return;
@@ -35,14 +53,25 @@ export function useDrawing() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const rect = canvas.getBoundingClientRect();
-    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    const pos = toCanvasPos(e);
+    const last = lastPos.current;
+    if (!last) return;
+    // 이전 위치부터 현재 위치까지 한 선분만 그림 (경로 누적 방지)
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.stroke();
-  }, []);
+    lastPos.current = pos;
+  }, [toCanvasPos]);
 
-  const onPointerUp = useCallback(() => {
+  const stopDrawing = useCallback(() => {
     drawing.current = false;
+    lastPos.current = null;
   }, []);
 
-  return { canvasRef, clear, onPointerDown, onPointerMove, onPointerUp };
+  return { canvasRef, clear, onPointerDown, onPointerMove, onPointerUp: stopDrawing, onPointerCancel: stopDrawing };
 }
