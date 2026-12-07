@@ -12,7 +12,7 @@ interface KanaPracticeProps {
 export function KanaPractice({ chars }: KanaPracticeProps) {
   const [row, setRow] = useState(KANA_ROWS[0]);
   const [kana, setKana] = useState('');
-  const { canvasRef, clear } = useDrawing();
+  const { canvasRef, clear, onPointerDown, onPointerMove, onPointerUp } = useDrawing();
 
   const rowChars = useMemo(() => kanaOfRow(chars, row), [chars, row]);
   const current = rowChars.find((k) => k.kana === kana) ?? rowChars[0];
@@ -103,7 +103,15 @@ export function KanaPractice({ chars }: KanaPracticeProps) {
           <span className="font-jp pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[100px] font-bold text-ink/10 sm:text-[130px]">
             {current.kana}
           </span>
-          <canvas ref={canvasRef} width={600} height={300} className="absolute inset-0 h-full w-full touch-none" />
+          <canvas
+            ref={canvasRef}
+            width={600}
+            height={300}
+            className="absolute inset-0 h-full w-full touch-none"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+          />
         </div>
       </div>
     </section>
