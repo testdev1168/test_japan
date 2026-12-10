@@ -1,0 +1,31 @@
+  name: CI Build and Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 저장소 코드 가져오기
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Node.js 환경 설정 (LTS 버전)
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # 3. 패키지 설치 (package-lock.json 기준)
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. 프로젝트 빌드
+      - name: Build project
+        run: npm run build
