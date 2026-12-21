@@ -32,6 +32,7 @@ test('기존 v2 진도를 읽고 새 학습 필드를 기본값으로 채운다'
   assert.deepEqual(progress.wordProgress, {});
   assert.deepEqual(progress.completedLessonIds, []);
   assert.equal(progress.settings.onboarded, false);
+  assert.equal(progress.settings.showKoreanReading, true);
   assert.equal(progress.dailyActivity['2026-01-01'].reviews, 0);
   assert.equal(progress.dailyActivity['2026-01-01'].kanaScoreCount, 0);
 });
@@ -41,12 +42,13 @@ test('SRS와 설정이 저장된 v3 데이터를 그대로 복원한다', () => 
   const wordProgress = createWordProgress('w-neko', '2026-01-01');
   const progress = makeProgress({
     wordProgress: { 'w-neko': wordProgress },
-    settings: { onboarded: true, goal: 'travel', level: 'elementary', dailyMinutes: 20 },
+    settings: { onboarded: true, goal: 'travel', level: 'elementary', dailyMinutes: 20, showKoreanReading: false },
   });
   saveProgress(progress);
   const restored = loadProgress();
   assert.equal(restored.settings.goal, 'travel');
   assert.equal(restored.settings.dailyMinutes, 20);
+  assert.equal(restored.settings.showKoreanReading, false);
   assert.deepEqual(restored.wordProgress['w-neko'], wordProgress);
 });
 

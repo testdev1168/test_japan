@@ -11,6 +11,7 @@ interface WordCardProps {
   onToggleFavorite: (id: string) => void;
   onSpeak: (text: string, rate?: number) => void;
   onSelect: (word: Word) => void;
+  showKoreanReading: boolean;
 }
 
 export function WordCard({
@@ -21,6 +22,7 @@ export function WordCard({
   onToggleFavorite,
   onSpeak,
   onSelect,
+  showKoreanReading,
 }: WordCardProps) {
   return (
     <Card className={`flex flex-col gap-3 p-4 ${memorized ? 'border-success/50 bg-success/5' : ''}`}>
@@ -34,7 +36,7 @@ export function WordCard({
       <button type="button" onClick={() => onSelect(word)} className="text-left">
         <span className="font-jp block text-xl font-bold">{word.japanese}</span>
         <span className="font-jp mt-0.5 block text-sm text-ink">{word.kanaReading}</span>
-        <span className="mt-1 block text-xs text-muted">{word.reading} · <span className="italic">{word.romaji}</span></span>
+        <span className="mt-1 block text-xs text-muted">{showKoreanReading && <>{word.reading} · </>}<span className="italic">{word.romaji}</span></span>
         <span className="mt-1 block font-semibold">{word.meaning}</span>
       </button>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">

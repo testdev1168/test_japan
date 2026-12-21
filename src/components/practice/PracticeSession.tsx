@@ -7,6 +7,8 @@ import { usePracticeKeyboard } from '@/hooks/usePracticeKeyboard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { KoreanReadingToggle } from '@/components/ui/KoreanReadingToggle';
+import { ConjugationHint } from '@/components/words/ConjugationHint';
 import { WordAudioButtons } from '@/components/words/WordAudioButtons';
 import { SrsRatingBar } from './SrsRatingBar';
 
@@ -18,6 +20,7 @@ interface PracticeSessionProps {
   onExit: () => void;
   onRestart: () => void;
   onComplete: (results: PracticeResult[]) => void;
+  onShowKoreanReadingChange: (show: boolean) => void;
 }
 
 export function PracticeSession({
@@ -28,6 +31,7 @@ export function PracticeSession({
   onExit,
   onRestart,
   onComplete,
+  onShowKoreanReadingChange,
 }: PracticeSessionProps) {
   const [queue, setQueue] = useState<PracticeQuestion[]>(questions);
   const [index, setIndex] = useState(0);
@@ -38,6 +42,7 @@ export function PracticeSession({
   const [finished, setFinished] = useState(false);
   const current = queue[index];
   const currentWord = current ? getWordById(current.wordId) : undefined;
+  const showKoreanReading = progress.settings.showKoreanReading;
 
   function recordAnswer(correct: boolean) {
     if (!current || feedback !== null) return;
@@ -150,6 +155,7 @@ export function PracticeSession({
   }
 
   const completionPercent = queue.length > 0 ? Math.round((results.length / queue.length) * 100) : 0;
+  const showReadingGuide = current.kind === 'multiple-choice' || feedback !== null;
   const canCheck = current.kind === 'typing' ? !!input.trim() : !!selected;
   const correctAnswer = current.kind === 'typing'
     ? `${currentWord.kanaReading} (${currentWord.romaji})`
@@ -164,6 +170,9 @@ export function PracticeSession({
           <span className="text-sm font-bold text-muted">{index + 1}/{queue.length}</span>
         </div>
       </div>
+      <div className="flex justify-end">
+        <KoreanReadingToggle checked={showKoreanReading} onChange={onShowKoreanReadingChange} />
+      </div>
       <div>
         <div className="mb-2 flex justify-between text-xs font-semibold text-muted">
           <span>{title}</span>
@@ -176,6 +185,12 @@ export function PracticeSession({
 
       <Card className="p-5 sm:p-7">
         <p className="text-sm font-semibold text-muted">{current.instruction}</p>
+        {showReadingGuide && (
+          <p className="mt-3 text-center text-sm font-semibold text-muted">
+            <span className="font-jp">{currentWord.kanaReading}</span>
+            {showKoreanReading && <> · {currentWord.reading}</>}
+          </p>
+        )}
         {current.kind === 'listening' ? (
           <div className="my-8 flex justify-center">
             <WordAudioButtons word={currentWord} />
@@ -241,6 +256,7 @@ export function PracticeSession({
             <p className="mt-2 text-sm font-semibold text-ink">정답: {correctAnswer}</p>
             <p className="mt-1 text-sm text-muted">{current.explanation}</p>
             {current.example && <p className="mt-2 text-sm text-muted">{current.example.japanese} — {current.example.korean}</p>}
+            <ConjugationHint hint={current.example?.conjugationHint} />
             <SrsRatingBar progress={progress.wordProgress[current.wordId]} onRate={rate} className="mt-4" />
             <p className="mt-2 text-center text-xs text-muted">1~4 키로 평가하고 다음 문제로 이동해요 · Space: 발음 듣기</p>
           </div>

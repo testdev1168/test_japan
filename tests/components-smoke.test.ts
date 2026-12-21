@@ -31,8 +31,9 @@ test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', asy
     onSelectLesson: () => {},
     onStartDaily: () => {},
     onOpenSettings: () => {},
+    onShowKoreanReadingChange: () => {},
   }));
-  for (const text of ['JLPT N5 단어장', '오늘의 목표', '복습 대기', '오늘의 추천 단어', '오늘의 레슨', '전체 N5 단어 마스터리']) {
+  for (const text of ['JLPT N5 단어장', '오늘의 목표', '복습 대기', '오늘의 추천 단어', '한글 발음 표시', '오늘의 레슨', '전체 N5 단어 마스터리']) {
     assert.ok(dashboardHtml.includes(text), text);
   }
 
@@ -43,12 +44,14 @@ test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', asy
     onToggleFavorite: () => {},
     onRecordKanaPractice: () => {},
     onExit: () => {},
+    onShowKoreanReadingChange: () => {},
   }));
   const studyContent = studyHtml.replace(/<!--.*?-->/g, '');
   for (const text of [
     '일본어 N5 단어 · 쓰기',
     '1 / 1',
     '북마크 추가',
+    '한글 발음 표시',
     '발음 듣기',
     '획순에 맞춰 쓰기',
     '지우기',

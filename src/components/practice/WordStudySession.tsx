@@ -9,6 +9,8 @@ import { speakJapanese, stopJapanese } from '@/utils/tts';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { KoreanReadingToggle } from '@/components/ui/KoreanReadingToggle';
+import { ConjugationHint } from '@/components/words/ConjugationHint';
 import { StrokeOverlay } from '@/components/kana/StrokeOverlay';
 import { SrsRatingBar } from './SrsRatingBar';
 
@@ -19,6 +21,7 @@ interface WordStudySessionProps {
   onToggleFavorite: (wordId: string) => void;
   onRecordKanaPractice: (score: number) => void;
   onExit: () => void;
+  onShowKoreanReadingChange: (show: boolean) => void;
 }
 
 export function WordStudySession({
@@ -28,6 +31,7 @@ export function WordStudySession({
   onToggleFavorite,
   onRecordKanaPractice,
   onExit,
+  onShowKoreanReadingChange,
 }: WordStudySessionProps) {
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -104,6 +108,7 @@ export function WordStudySession({
 
   const favorite = progress.favoriteWordIds.includes(current.id);
   const example = current.examples[0];
+  const showKoreanReading = progress.settings.showKoreanReading;
   const progressPercent = Math.round(((index + 1) / words.length) * 100);
 
   const clearCanvas = () => {
@@ -146,6 +151,9 @@ export function WordStudySession({
         <div className="mt-3 h-1.5 overflow-hidden rounded-badge bg-brand/10">
           <div className="h-full rounded-badge bg-brand transition-all" style={{ width: `${progressPercent}%` }} />
         </div>
+        <div className="mt-3 flex justify-end">
+          <KoreanReadingToggle checked={showKoreanReading} onChange={onShowKoreanReadingChange} />
+        </div>
       </div>
 
       <Card className="p-6 text-center sm:p-8">
@@ -153,6 +161,9 @@ export function WordStudySession({
         <h2 className="font-jp mt-2 text-5xl font-extrabold tracking-tight text-brand sm:text-6xl">{current.japanese}</h2>
         <p className="mt-3 text-lg font-medium text-muted">
           {current.meaning} <span className="text-sm">[{PART_OF_SPEECH_LABELS[current.partOfSpeech]}]</span>
+        </p>
+        <p className="mt-2 text-sm text-muted">
+          {showKoreanReading && <>{current.reading} · </>}<span className="italic">{current.romaji}</span>
         </p>
         <Button
           type="button"
@@ -163,7 +174,8 @@ export function WordStudySession({
         </Button>
         <div className="mt-6 border-t border-border pt-4">
           <p className="font-jp text-base font-semibold leading-7 text-ink">{example?.japanese ?? '예문이 준비 중인 단어예요.'}</p>
-          <p className="mt-1 text-sm leading-6 text-muted">{example?.korean ?? `${current.reading} · ${current.romaji}`}</p>
+          <p className="mt-1 text-sm leading-6 text-muted">{example?.korean ?? '예문 번역이 준비 중이에요.'}</p>
+          <ConjugationHint hint={example?.conjugationHint} />
         </div>
       </Card>
 

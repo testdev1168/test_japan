@@ -114,6 +114,10 @@ export default function App() {
     setActiveLessonId(null);
   }, [updateSettings]);
 
+  const handleShowKoreanReadingChange = useCallback((showKoreanReading: boolean) => {
+    updateSettings({ showKoreanReading });
+  }, [updateSettings]);
+
   if (!progress.settings.onboarded) {
     return <Onboarding settings={progress.settings} onSave={handleSettingsSave} />;
   }
@@ -134,6 +138,7 @@ export default function App() {
               onSelectLesson={handleSelectLesson}
               onStartDaily={() => requestLearning('daily', dailyPlan.lesson?.id)}
               onOpenSettings={() => setSettingsOpen(true)}
+              onShowKoreanReadingChange={handleShowKoreanReadingChange}
             />
           )}
           {view === 'words' && (
@@ -143,6 +148,7 @@ export default function App() {
               onToggleMemorized={handleToggleMemorized}
               onToggleFavorite={toggleFavorite}
               onSpeak={speakJapanese}
+              onShowKoreanReadingChange={handleShowKoreanReadingChange}
             />
           )}
           {view === 'quiz' && (
@@ -160,6 +166,7 @@ export default function App() {
               startRequest={learningRequest.key === handledLearningRequest ? 0 : learningRequest.key}
               startMode={learningRequest.mode}
               onStartHandled={handleStartHandled}
+              onShowKoreanReadingChange={handleShowKoreanReadingChange}
             />
           )}
           {view === 'kana' && <KanaView onRecordPractice={recordKanaPractice} />}

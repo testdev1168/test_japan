@@ -5,6 +5,9 @@ import { WordCard } from './WordCard';
 import { WordListItem } from './WordListItem';
 import { WordDetail } from './WordDetail';
 import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { KoreanReadingToggle } from '@/components/ui/KoreanReadingToggle';
+import { PronunciationCheatSheet } from '@/components/kana/PronunciationCheatSheet';
 
 interface WordBookViewProps {
   progress: UserProgress;
@@ -12,6 +15,7 @@ interface WordBookViewProps {
   onToggleMemorized: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onSpeak: (text: string, rate?: number) => void;
+  onShowKoreanReadingChange: (show: boolean) => void;
 }
 
 const STATE_FILTERS: { value: StateFilter; label: string }[] = [
@@ -31,8 +35,10 @@ export function WordBookView({
   onToggleMemorized,
   onToggleFavorite,
   onSpeak,
+  onShowKoreanReadingChange,
 }: WordBookViewProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
   const {
     words,
@@ -73,6 +79,7 @@ export function WordBookView({
       onToggleFavorite,
       onSpeak,
       onSelect: setSelectedWord,
+      showKoreanReading: progress.settings.showKoreanReading,
     };
     return viewMode === 'card' ? <WordCard {...common} /> : <WordListItem {...common} />;
   };
@@ -81,11 +88,17 @@ export function WordBookView({
     <>
       <div className="space-y-6">
       {/* 최상단: 제목 */}
-      <div>
-        <h1 className="text-2xl font-bold text-brand">단어장</h1>
-        <p className="text-sm text-muted">
-          전체 {totalCount}개 중 {filteredCount}개 · {page}/{totalPages} 페이지
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-brand">단어장</h1>
+          <p className="mt-1 text-sm text-muted">
+            전체 {totalCount}개 중 {filteredCount}개 · {page}/{totalPages} 페이지
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <KoreanReadingToggle checked={progress.settings.showKoreanReading} onChange={onShowKoreanReadingChange} />
+          <Button type="button" variant="outline" size="sm" onClick={() => setCheatSheetOpen(true)}>기초 규칙 요약</Button>
+        </div>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -202,8 +215,10 @@ export function WordBookView({
           onClose={() => setSelectedWord(null)}
           onToggleFavorite={onToggleFavorite}
           onToggleMemorized={onToggleMemorized}
+          showKoreanReading={progress.settings.showKoreanReading}
         />
       )}
+      <PronunciationCheatSheet open={cheatSheetOpen} onClose={() => setCheatSheetOpen(false)} />
     </>
   );
 }

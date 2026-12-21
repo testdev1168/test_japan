@@ -65,3 +65,12 @@ test('확장 콘텐츠의 예문은 빈칸 문제로 사용할 수 있다', () =
   assert.equal(questions.length, enriched.length);
   assert.ok(questions.every((question) => question.prompt.includes('____')));
 });
+
+test('동사와 형용사 예문은 변화 규칙 힌트를 함께 제공한다', () => {
+  const words = Object.fromEntries(ALL_WORDS.map((word) => [word.id, word]));
+  assert.match(words['w-taberu']?.examples[0]?.conjugationHint ?? '', /食べます/);
+  assert.match(words['w-iku']?.examples[0]?.conjugationHint ?? '', /行きます/);
+  assert.match(words['w-oishii']?.examples[0]?.conjugationHint ?? '', /おいしかった/);
+  assert.match(words['w-ii-yoi']?.examples[0]?.conjugationHint ?? '', /よかった/);
+  assert.equal(words['w-ramen']?.examples[0]?.conjugationHint, undefined);
+});

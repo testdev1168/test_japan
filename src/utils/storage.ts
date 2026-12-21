@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   goal: 'jlpt',
   level: 'beginner',
   dailyMinutes: 15,
+  showKoreanReading: true,
 };
 
 export function emptyDailyActivity(): DailyActivity {

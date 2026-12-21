@@ -33,7 +33,7 @@ test('하루 큐는 복습과 새 단어를 수용량 안에서 섞는다', () =
   const reviewWord = ALL_WORDS.find((word) => !lesson.wordIds.includes(word.id))!;
   const due = { ...createWordProgress(reviewWord.id, '2026-01-01'), lastReviewedAt: '2026-01-01', dueDate: '2026-01-01' };
   const progress = makeProgress({
-    settings: { onboarded: true, goal: 'jlpt', level: 'elementary', dailyMinutes: 10 },
+    settings: { onboarded: true, goal: 'jlpt', level: 'elementary', dailyMinutes: 10, showKoreanReading: true },
     wordProgress: { [reviewWord.id]: due },
   });
   const plan = buildDailyPlan(ALL_WORDS, progress, curriculum, lesson, '2026-01-02');
@@ -46,8 +46,8 @@ test('하루 큐는 복습과 새 단어를 수용량 안에서 섞는다', () =
 test('학습 수준에 따라 새 단어 비중이 달라진다', () => {
   const curriculum = getCurriculum('jlpt');
   const lesson = curriculum[0].lessons[0];
-  const beginner = makeProgress({ settings: { onboarded: true, goal: 'jlpt', level: 'beginner', dailyMinutes: 20 } });
-  const n5 = makeProgress({ settings: { onboarded: true, goal: 'jlpt', level: 'n5', dailyMinutes: 20 } });
+  const beginner = makeProgress({ settings: { onboarded: true, goal: 'jlpt', level: 'beginner', dailyMinutes: 20, showKoreanReading: true } });
+  const n5 = makeProgress({ settings: { onboarded: true, goal: 'jlpt', level: 'n5', dailyMinutes: 20, showKoreanReading: true } });
   const beginnerPlan = buildDailyPlan(ALL_WORDS, beginner, curriculum, lesson, '2026-01-01');
   const n5Plan = buildDailyPlan(ALL_WORDS, n5, curriculum, lesson, '2026-01-01');
   assert.ok(n5Plan.newWords.length > beginnerPlan.newWords.length);
@@ -58,7 +58,7 @@ test('하루 큐는 이미 완료한 문제와 새 단어 수를 차감한다', 
   const lesson = curriculum[0].lessons[0];
   const reviewWord = ALL_WORDS.find((word) => !lesson.wordIds.includes(word.id))!;
   const due = { ...createWordProgress(reviewWord.id, '2026-01-01'), lastReviewedAt: '2026-01-01', dueDate: '2026-01-01' };
-  const settings = { onboarded: true, goal: 'jlpt' as const, level: 'elementary' as const, dailyMinutes: 10 };
+  const settings = { onboarded: true, goal: 'jlpt' as const, level: 'elementary' as const, dailyMinutes: 10, showKoreanReading: true };
   const newLimitReached = makeProgress({
     settings,
     dailyActivity: { '2026-01-02': { ...emptyDailyActivity(), newWords: 4 } },

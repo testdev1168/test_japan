@@ -8,6 +8,8 @@ import { StatsCards } from './StatsCards';
 import { TodayPlan } from './TodayPlan';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { KoreanReadingToggle } from '@/components/ui/KoreanReadingToggle';
+import { ConjugationHint } from '@/components/words/ConjugationHint';
 
 interface DashboardViewProps {
   progress: UserProgress;
@@ -17,6 +19,7 @@ interface DashboardViewProps {
   onSelectLesson: (lesson: CurriculumLesson) => void;
   onStartDaily: () => void;
   onOpenSettings: () => void;
+  onShowKoreanReadingChange: (show: boolean) => void;
 }
 
 export function DashboardView({
@@ -27,10 +30,12 @@ export function DashboardView({
   onSelectLesson,
   onStartDaily,
   onOpenSettings,
+  onShowKoreanReadingChange,
 }: DashboardViewProps) {
   const dueCount = getDueWords(ALL_WORDS, progress.wordProgress).length;
   const recommended = dailyPlan.words[0] ?? dailyPlan.reviewWords[0] ?? ALL_WORDS[0];
   const example = recommended.examples[0];
+  const showKoreanReading = progress.settings.showKoreanReading;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -55,7 +60,10 @@ export function DashboardView({
       />
 
       <Card className="p-5">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><span aria-hidden>✏️</span> 오늘의 추천 단어</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><span aria-hidden>✏️</span> 오늘의 추천 단어</h2>
+          <KoreanReadingToggle checked={showKoreanReading} onChange={onShowKoreanReadingChange} />
+        </div>
         <div className="mt-4">
           <p className="font-jp text-3xl font-extrabold tracking-tight text-brand">
             {recommended.japanese} <span className="text-lg font-semibold text-muted">({recommended.kanaReading})</span>
@@ -64,13 +72,17 @@ export function DashboardView({
             <p className="font-semibold text-ink">{recommended.meaning}</p>
             <Badge tone="muted">{PART_OF_SPEECH_LABELS[recommended.partOfSpeech]}</Badge>
           </div>
+          <p className="mt-2 text-sm text-muted">
+            {showKoreanReading && <>{recommended.reading} · </>}<span className="italic">{recommended.romaji}</span>
+          </p>
           {example ? (
             <div className="mt-3 border-t border-border pt-3">
               <p className="font-jp text-sm font-semibold leading-6 text-ink">{example.japanese}</p>
               <p className="mt-1 text-xs leading-5 text-muted">{example.korean}</p>
+              <ConjugationHint hint={example.conjugationHint} />
             </div>
           ) : (
-            <p className="mt-3 text-sm text-muted">{recommended.reading} · {recommended.romaji}</p>
+            <p className="mt-3 text-sm text-muted">아직 예문이 준비 중인 단어예요.</p>
           )}
         </div>
       </Card>

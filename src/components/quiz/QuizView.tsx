@@ -34,6 +34,7 @@ interface QuizViewProps {
   startRequest: number;
   startMode: PracticeMode;
   onStartHandled: () => void;
+  onShowKoreanReadingChange: (show: boolean) => void;
 }
 
 interface ActiveSession {
@@ -74,6 +75,7 @@ export function QuizView({
   startRequest,
   startMode,
   onStartHandled,
+  onShowKoreanReadingChange,
 }: QuizViewProps) {
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [notice, setNotice] = useState('');
@@ -181,6 +183,7 @@ export function QuizView({
         onToggleFavorite={onToggleFavorite}
         onRecordKanaPractice={onRecordKanaPractice}
         onExit={() => setSession(null)}
+        onShowKoreanReadingChange={onShowKoreanReadingChange}
       />
     );
   }
@@ -199,6 +202,7 @@ export function QuizView({
           setSession((current) => current ? { ...current, key: sessionKey.current } : null);
         }}
         onComplete={completeSession}
+        onShowKoreanReadingChange={onShowKoreanReadingChange}
       />
     );
   }
@@ -258,7 +262,12 @@ export function QuizView({
             {showStudy ? '닫기' : '단어 30개 보기'}
           </Button>
         </div>
-        {showStudy && <div className="mt-4"><QuizStudy words={studyWords} onReroll={onReroll} /></div>}
+        {showStudy && <div className="mt-4"><QuizStudy
+          words={studyWords}
+          onReroll={onReroll}
+          showKoreanReading={progress.settings.showKoreanReading}
+          onShowKoreanReadingChange={onShowKoreanReadingChange}
+        /></div>}
       </section>
     </div>
   );

@@ -2,16 +2,19 @@ import { useState } from 'react';
 import type { Word } from '@/types';
 import { speakJapanese } from '@/utils/tts';
 import { Button } from '@/components/ui/Button';
+import { KoreanReadingToggle } from '@/components/ui/KoreanReadingToggle';
 
 interface QuizStudyProps {
   words: Word[]; // 전체 단어장에서 랜덤 추출된 학습용 단어
   onReroll: () => void; // 다른 단어セット 뽑기
+  showKoreanReading: boolean;
+  onShowKoreanReadingChange: (show: boolean) => void;
 }
 
 type ViewMode = 'list' | 'card';
 
 /** 퀴즈 1단계 — 랜덤 단어를 소리와 함께 훑어보며 외우기 (리스트/카드 보기 전환) */
-export function QuizStudy({ words, onReroll }: QuizStudyProps) {
+export function QuizStudy({ words, onReroll, showKoreanReading, onShowKoreanReadingChange }: QuizStudyProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
   const speakButton = (w: Word, className = '') => (
@@ -54,9 +57,12 @@ export function QuizStudy({ words, onReroll }: QuizStudyProps) {
             </button>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={onReroll}>
-          랜덤 단어 뽑기
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <KoreanReadingToggle checked={showKoreanReading} onChange={onShowKoreanReadingChange} />
+          <Button variant="outline" size="sm" onClick={onReroll}>
+            랜덤 단어 뽑기
+          </Button>
+        </div>
       </div>
 
       {viewMode === 'list' ? (
@@ -72,7 +78,7 @@ export function QuizStudy({ words, onReroll }: QuizStudyProps) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-jp truncate text-lg font-bold text-ink">
-                  {w.japanese} <span className="text-sm font-semibold text-muted">({w.reading})</span>
+                  {w.japanese} <span className="text-sm font-semibold text-muted">({w.kanaReading}{showKoreanReading ? ` · ${w.reading}` : ''})</span>
                 </p>
                 <p className="truncate text-sm text-muted">
                   {w.meaning} · <span className="italic text-accent">{w.romaji}</span>
@@ -96,7 +102,7 @@ export function QuizStudy({ words, onReroll }: QuizStudyProps) {
                 <span className="text-xs font-bold text-muted">{i + 1}</span>
               </div>
               <p className="font-jp mt-2 text-2xl font-bold text-ink">{w.japanese}</p>
-              <p className="text-sm font-semibold text-muted">({w.reading})</p>
+              <p className="text-sm font-semibold text-muted">({w.kanaReading}{showKoreanReading ? ` · ${w.reading}` : ''})</p>
               <p className="mt-1 flex-1 text-sm text-ink">{w.meaning}</p>
               <div className="mt-3 flex items-center justify-between">
                 <span className="text-sm font-bold italic text-accent">{w.romaji}</span>

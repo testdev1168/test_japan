@@ -9,6 +9,7 @@ interface WordListItemProps {
   onToggleFavorite: (id: string) => void;
   onSpeak: (text: string, rate?: number) => void;
   onSelect: (word: Word) => void;
+  showKoreanReading: boolean;
 }
 
 export function WordListItem({
@@ -19,6 +20,7 @@ export function WordListItem({
   onToggleFavorite,
   onSpeak,
   onSelect,
+  showKoreanReading,
 }: WordListItemProps) {
   return (
     <div className={`flex items-center gap-2 rounded-card border border-border bg-surface px-3 py-2 transition ${memorized ? 'border-success/50 bg-success/5' : ''}`}>
@@ -29,7 +31,7 @@ export function WordListItem({
           <span className="font-jp truncate text-xs text-ink">{word.kanaReading}</span>
         </span>
         <span className="block truncate text-xs font-semibold">{word.meaning}</span>
-        <span className="block truncate text-[10px] text-muted">{word.reading} · <span className="italic">{word.romaji}</span></span>
+        <span className="block truncate text-[10px] text-muted">{showKoreanReading && <>{word.reading} · </>}<span className="italic">{word.romaji}</span></span>
       </button>
       <Badge tone={memorized ? 'success' : 'muted'} className="hidden shrink-0 sm:inline-flex">{memorized ? '숙지' : word.category}</Badge>
       <button type="button" onClick={() => onToggleFavorite(word.id)} aria-label="즐겨찾기" className="shrink-0 text-sm">{favorite ? '⭐' : '☆'}</button>

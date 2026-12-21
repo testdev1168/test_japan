@@ -26,6 +26,7 @@ export interface WordExample {
   japanese: string;
   korean: string;
   clozeJapanese?: string;
+  conjugationHint?: string;
 }
 
 export interface Word {
@@ -102,6 +103,7 @@ export interface UserSettings {
   goal: LearningGoal;
   level: LearningLevel;
   dailyMinutes: number;
+  showKoreanReading: boolean;
 }
 
 export interface UserProgress {

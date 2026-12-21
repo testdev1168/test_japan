@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { WordAudioButtons } from './WordAudioButtons';
+import { ConjugationHint } from './ConjugationHint';
 
 interface WordDetailProps {
   word: Word;
@@ -16,6 +17,7 @@ interface WordDetailProps {
   onClose: () => void;
   onToggleFavorite: (id: string) => void;
   onToggleMemorized: (id: string) => void;
+  showKoreanReading: boolean;
 }
 
 export function WordDetail({
@@ -26,6 +28,7 @@ export function WordDetail({
   onClose,
   onToggleFavorite,
   onToggleMemorized,
+  showKoreanReading,
 }: WordDetailProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -53,7 +56,7 @@ export function WordDetail({
             <div>
               <h2 className="font-jp text-3xl font-bold text-brand">{word.japanese}</h2>
               <p className="font-jp mt-1 text-lg text-ink">{word.kanaReading}</p>
-              <p className="mt-1 text-sm text-muted">{word.reading} · <span className="italic">{word.romaji}</span></p>
+              <p className="mt-1 text-sm text-muted">{showKoreanReading && <>{word.reading} · </>}<span className="italic">{word.romaji}</span></p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/5 text-lg" aria-label="상세 정보 닫기">×</button>
@@ -81,6 +84,7 @@ export function WordDetail({
                 <div key={example.japanese} className="rounded-card border border-border p-4">
                   <p className="font-jp text-lg font-semibold leading-8 text-ink">{example.japanese}</p>
                   <p className="mt-1 text-sm text-muted">{example.korean}</p>
+                  <ConjugationHint hint={example.conjugationHint} />
                 </div>
               ))}
               <p className="text-xs leading-5 text-muted">AI 직접 번역·역번역과 규칙 검사를 마쳤지만 원어민 검수는 아직 필요해요.</p>
