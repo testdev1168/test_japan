@@ -20,14 +20,20 @@ test('N5 화면은 학습 콘텐츠와 AI 초안 및 오답 분석 안내를 표
   const progress = storageModule.createDefaultN5Progress();
   const actions = {
     completeGrammarLesson: () => {},
-    recordGrammarAnswer: () => {},
+    recordGrammarAnswer: () => true,
     completeReadingPassage: () => {},
     saveMockExamResult: () => {},
   };
 
-  const hub = renderToString(createElement(hubModule.N5HubView, { progress, actions }));
+  const hub = renderToString(createElement(hubModule.N5HubView, {
+    progress,
+    actions,
+    showKoreanReading: true,
+    onShowKoreanReadingChange: () => {},
+  }));
   assert.ok(hub.includes('N5 종합 학습'));
   assert.ok(hub.includes('N5 문법·문형'));
+  assert.ok(hub.includes('가나 읽기 표시'));
   assert.ok(hub.includes('〜は〜です'));
   assert.ok(hub.includes('AI 생성 초안'));
 

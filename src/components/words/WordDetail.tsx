@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Word, WordExample, WordProgress } from '@/types';
 import { getWordById } from '@/data';
 import { PART_OF_SPEECH_LABELS } from '@/data/word-meta';
@@ -21,6 +21,7 @@ interface WordDetailProps {
   onClose: () => void;
   onToggleFavorite: (id: string) => void;
   onToggleMemorized: (id: string) => void;
+  onSelectWord: (word: Word) => void;
   showKoreanReading: boolean;
 }
 
@@ -32,8 +33,11 @@ export function WordDetail({
   onClose,
   onToggleFavorite,
   onToggleMemorized,
+  onSelectWord,
   showKoreanReading,
 }: WordDetailProps) {
+  const overlayRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -42,18 +46,25 @@ export function WordDetail({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
+  useEffect(() => {
+    const dialog = overlayRef.current?.querySelector<HTMLElement>('[role="dialog"]');
+    dialog?.scrollTo({ top: 0 });
+    dialog?.focus({ preventScroll: true });
+  }, [word.id]);
+
   const relatedWords = word.relatedWordIds
     .map((id) => getWordById(id))
     .filter((related): related is Word => !!related);
 
   return (
     <div
+      ref={overlayRef}
       className="fixed inset-0 z-50 flex items-end justify-center bg-brand/20 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <Card className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-b-none p-5 sm:rounded-card sm:p-7" role="dialog" aria-modal="true" aria-label={`${word.japanese} 상세 정보`}>
+      <Card className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-b-none p-5 sm:rounded-card sm:p-7" role="dialog" aria-modal="true" aria-label={`${word.japanese} 상세 정보`} tabIndex={-1}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="text-4xl" aria-hidden>{word.emoji}</span>
@@ -133,9 +144,15 @@ export function WordDetail({
             <h3 className="font-bold text-brand">함께 배우면 좋은 단어</h3>
             <div className="mt-3 flex flex-wrap gap-2">
               {relatedWords.map((related) => (
-                <span key={related.id} className="rounded-badge bg-accent/10 px-3 py-1.5 text-sm font-semibold text-accent">
+                <button
+                  key={related.id}
+                  type="button"
+                  onClick={() => onSelectWord(related)}
+                  aria-label={`${related.japanese} ${related.meaning} 상세 보기`}
+                  className="rounded-badge bg-accent/10 px-3 py-1.5 text-sm font-semibold text-accent transition hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
                   <span className="font-jp">{related.japanese}</span> {related.meaning}
-                </span>
+                </button>
               ))}
             </div>
           </section>

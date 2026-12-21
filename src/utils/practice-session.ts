@@ -2,8 +2,8 @@
 import type {
   CurriculumLesson,
   DailyPlan,
+  LearningSession,
   PracticeMode,
-  PracticeQuestion,
   UserProgress,
   Word,
 } from '../types/index.ts';
@@ -11,13 +11,7 @@ import { ALL_WORDS } from '../data/index.ts';
 import { createPracticeQuestions, shuffle } from './practice.ts';
 import { getDueWords } from './srs.ts';
 
-export interface LearningSession {
-  key: number;
-  mode: PracticeMode;
-  questions: PracticeQuestion[];
-  words?: Word[];
-  lesson?: CurriculumLesson;
-}
+export type { LearningSession } from '../types/index.ts';
 
 interface BuildPracticeSessionOptions {
   key: number;

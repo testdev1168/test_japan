@@ -1,10 +1,13 @@
 // 학습 진도와 설정의 브라우저 저장·복원·마이그레이션을 담당하는 모듈
 import type { UserProgress, UserSettings } from '../types/index.ts';
 import { emptyDailyActivity } from './activity.ts';
+import { normalizeUserProgress, isUserProgress } from './progress-validation.ts';
+import { isRecord, readJsonStorage, removeStorageKey, writeJsonStorage } from './storage-utils.ts';
 
 export { emptyDailyActivity };
 
-const STORAGE_KEY = 'jp-vocab-progress-v3';
+export const PROGRESS_STORAGE_KEY = 'jp-vocab-progress-v3';
+const STORAGE_KEY = PROGRESS_STORAGE_KEY;
 const LEGACY_STORAGE_KEY = 'jp-vocab-progress-v2';
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -35,62 +38,32 @@ export const DEFAULT_PROGRESS: UserProgress = createDefaultProgress();
 
 export function loadProgress(): UserProgress {
   const defaults = createDefaultProgress();
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<UserProgress>;
-    const dailyActivity = Object.fromEntries(
-      Object.entries(parsed.dailyActivity ?? {}).map(([date, activity]) => [
-        date,
-        { ...emptyDailyActivity(), ...activity },
-      ]),
-    );
-    return {
-      ...defaults,
-      ...parsed,
-      memorizedWordIds: Array.isArray(parsed.memorizedWordIds) ? parsed.memorizedWordIds : [],
-      favoriteWordIds: Array.isArray(parsed.favoriteWordIds) ? parsed.favoriteWordIds : [],
-      completedQuestIds: Array.isArray(parsed.completedQuestIds) ? parsed.completedQuestIds : [],
-      completedLessonIds: Array.isArray(parsed.completedLessonIds) ? parsed.completedLessonIds : [],
-      dailyActivity,
-      wordProgress: parsed.wordProgress ?? {},
-      settings: { ...defaults.settings, ...parsed.settings },
-    };
-  } catch {
-    return defaults;
-  }
+  const current = readJsonStorage(STORAGE_KEY);
+  const currentIsUsable = current.status === 'ok' && isRecord(current.value);
+  const legacy = !currentIsUsable ? readJsonStorage(LEGACY_STORAGE_KEY) : null;
+  const parsed = currentIsUsable
+    ? current.value
+    : legacy?.status === 'ok' ? legacy.value : null;
+  return normalizeUserProgress(parsed, defaults);
 }
 
-export function saveProgress(progress: UserProgress): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-  } catch {
-    return;
-  }
+export function saveProgress(progress: UserProgress): boolean {
+  return isUserProgress(progress) && writeJsonStorage(STORAGE_KEY, progress);
 }
 
 export function resetProgress(): void {
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem(LEGACY_STORAGE_KEY);
+  removeStorageKey(STORAGE_KEY);
+  removeStorageKey(LEGACY_STORAGE_KEY);
 }
 
 const QUIZ_STUDY_KEY = 'jp-vocab-quiz-study-v1';
 
 export function loadQuizStudyIds(): string[] | null {
-  try {
-    const raw = localStorage.getItem(QUIZ_STUDY_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : null;
-  } catch {
-    return null;
-  }
+  const stored = readJsonStorage(QUIZ_STUDY_KEY);
+  if (stored.status !== 'ok' || !Array.isArray(stored.value)) return null;
+  return stored.value.filter((id): id is string => typeof id === 'string');
 }
 
-export function saveQuizStudyIds(ids: string[]): void {
-  try {
-    localStorage.setItem(QUIZ_STUDY_KEY, JSON.stringify(ids));
-  } catch {
-    return;
-  }
+export function saveQuizStudyIds(ids: string[]): boolean {
+  return writeJsonStorage(QUIZ_STUDY_KEY, ids);
 }

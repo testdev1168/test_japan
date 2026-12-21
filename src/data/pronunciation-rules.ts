@@ -1,16 +1,7 @@
-export interface PronunciationExample {
-  japanese: string;
-  sound: string;
-  meaning: string;
-}
+// 기초 발음 규칙과 대표 예시 데이터를 제공하는 모듈
+import type { PronunciationRule } from '../types/index.ts';
 
-export interface PronunciationRule {
-  id: string;
-  title: string;
-  marker: string;
-  summary: string;
-  examples: [PronunciationExample, PronunciationExample];
-}
+export type { PronunciationExample, PronunciationRule } from '../types/index.ts';
 
 export const PRONUNCIATION_RULES: PronunciationRule[] = [
   {

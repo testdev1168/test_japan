@@ -67,9 +67,15 @@ export interface N5Progress {
   mockExamResults: MockExamResult[];
 }
 
+export type N5Tab = 'grammar' | 'reading' | 'mock' | 'review';
+
+export type N5ReviewQuestion =
+  | { source: 'grammar'; question: N5Question }
+  | { source: 'mock'; question: MockQuestion };
+
 export interface N5ProgressActions {
   completeGrammarLesson: (lessonId: string) => void;
-  recordGrammarAnswer: (questionId: string, correct: boolean) => void;
+  recordGrammarAnswer: (questionId: string, correct: boolean) => boolean;
   completeReadingPassage: (passageId: string) => void;
   saveMockExamResult: (result: MockExamResult) => void;
 }

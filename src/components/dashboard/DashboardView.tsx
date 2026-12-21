@@ -11,6 +11,9 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { KoreanReadingToggle } from '@/components/ui/KoreanReadingToggle';
 import { ConjugationHint } from '@/components/words/ConjugationHint';
+import { shouldShowBeginnerKanaCard } from '@/utils/beginner';
+import { BeginnerKanaCard } from './BeginnerKanaCard';
+import { WeeklyActivityChart } from './WeeklyActivityChart';
 
 interface DashboardViewProps {
   progress: UserProgress;
@@ -19,6 +22,7 @@ interface DashboardViewProps {
   dailyPlan: DailyPlan;
   onSelectLesson: (lesson: CurriculumLesson) => void;
   onStartDaily: () => void;
+  onStartKana: () => void;
   onOpenSettings: () => void;
   onShowKoreanReadingChange: (show: boolean) => void;
 }
@@ -30,10 +34,12 @@ export function DashboardView({
   dailyPlan,
   onSelectLesson,
   onStartDaily,
+  onStartKana,
   onOpenSettings,
   onShowKoreanReadingChange,
 }: DashboardViewProps) {
   const dueCount = getDueWords(ALL_WORDS, progress.wordProgress).length;
+  const showBeginnerCard = shouldShowBeginnerKanaCard(progress);
   const recommended = dailyPlan.words[0] ?? dailyPlan.reviewWords[0] ?? ALL_WORDS[0];
   const example = recommended.examples[0];
   const showKoreanReading = progress.settings.showKoreanReading;
@@ -51,6 +57,8 @@ export function DashboardView({
         </div>
         <Badge tone="coral" className="shrink-0 px-3 py-1.5 text-sm">{progress.streak}일 연속 🔥</Badge>
       </header>
+
+      {showBeginnerCard && <BeginnerKanaCard onStart={onStartKana} />}
 
       <TodayPlan
         plan={dailyPlan}
@@ -87,6 +95,8 @@ export function DashboardView({
           )}
         </div>
       </Card>
+
+      <WeeklyActivityChart dailyActivity={progress.dailyActivity} />
 
       <RoadmapList curriculum={curriculum} progress={progress} onSelectLesson={onSelectLesson} />
 

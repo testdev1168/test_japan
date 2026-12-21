@@ -1,5 +1,5 @@
 // 단어장 화면의 필터 상태와 단어 목록·상세 모달을 연결하는 컴포넌트
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Category, UserProgress, Word } from '@/types';
 import { useWords } from '@/hooks/useWords';
 import { Button } from '@/components/ui/Button';
@@ -32,6 +32,8 @@ export function WordBookView({
   const [viewMode, setViewMode] = useState<WordViewMode>('list');
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
+  const memorizedIdSet = useMemo(() => new Set(progress.memorizedWordIds), [progress.memorizedWordIds]);
+  const favoriteIdSet = useMemo(() => new Set(progress.favoriteWordIds), [progress.favoriteWordIds]);
   const {
     words,
     categories,
@@ -63,8 +65,8 @@ export function WordBookView({
     const common = {
       key: word.id,
       word,
-      memorized: progress.memorizedWordIds.includes(word.id),
-      favorite: progress.favoriteWordIds.includes(word.id),
+      memorized: memorizedIdSet.has(word.id),
+      favorite: favoriteIdSet.has(word.id),
       onToggleMemorized,
       onToggleFavorite,
       onSpeak,
@@ -121,11 +123,12 @@ export function WordBookView({
         <WordDetail
           word={selectedWord}
           progress={progress.wordProgress[selectedWord.id]}
-          favorite={progress.favoriteWordIds.includes(selectedWord.id)}
-          memorized={progress.memorizedWordIds.includes(selectedWord.id)}
+          favorite={favoriteIdSet.has(selectedWord.id)}
+          memorized={memorizedIdSet.has(selectedWord.id)}
           onClose={() => setSelectedWord(null)}
           onToggleFavorite={onToggleFavorite}
           onToggleMemorized={onToggleMemorized}
+          onSelectWord={setSelectedWord}
           showKoreanReading={progress.settings.showKoreanReading}
         />
       )}

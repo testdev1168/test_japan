@@ -21,6 +21,21 @@ export function recordGrammarAnswer(progress: N5Progress, questionId: string, co
   };
 }
 
+type N5ProgressUpdate = (fn: (current: N5Progress) => N5Progress) => N5Progress;
+
+export function recordGrammarAnswerWithStatus(
+  update: N5ProgressUpdate,
+  questionId: string,
+  correct: boolean,
+): boolean {
+  let previous: N5Progress | null = null;
+  const next = update((current) => {
+    previous = current;
+    return recordGrammarAnswer(current, questionId, correct);
+  });
+  return previous !== null && next !== previous;
+}
+
 export function completeReadingPassage(progress: N5Progress, passageId: string): N5Progress {
   return {
     ...progress,

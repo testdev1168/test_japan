@@ -1,7 +1,7 @@
 // 학습 세션의 시작·종료·재시작 상태를 소유하는 훅
 import { useCallback, useRef, useState } from 'react';
-import type { CurriculumLesson, DailyPlan, PracticeMode, UserProgress } from '@/types';
-import { buildPracticeSession, type LearningSession } from '@/utils/practice-session';
+import type { CurriculumLesson, DailyPlan, LearningSession, PracticeMode, UserProgress } from '@/types';
+import { buildPracticeSession } from '@/utils/practice-session';
 
 interface UseLearningSessionOptions {
   progress: UserProgress;

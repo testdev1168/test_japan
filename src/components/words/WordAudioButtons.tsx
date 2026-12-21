@@ -38,10 +38,7 @@ export function WordAudioButtons({ word, compact = false }: WordAudioButtonsProp
       return;
     }
     const started = speakJapanese(word.kanaReading || word.japanese, speed, () => setPlaying(null));
-    if (!started) {
-      setPlaying(null);
-      setUnsupported(true);
-    }
+    if (!started) setPlaying(null);
   };
 
   return (
@@ -64,7 +61,7 @@ export function WordAudioButtons({ word, compact = false }: WordAudioButtonsProp
           {playing === 'slow' ? '🐢 재생 중' : '🐢 천천히'}
         </button>
       </div>
-      {unsupported && <p className="mt-2 text-xs text-danger" role="status">이 브라우저에서는 음성을 재생할 수 없어요.</p>}
+      {unsupported && word.audioUrl && <p className="mt-2 text-xs text-danger" role="status">오디오 파일을 재생할 수 없어요. 잠시 후 다시 시도해 주세요.</p>}
       {!word.audioUrl && <p className="mt-2 text-xs text-muted">기기에서 제공하는 일본어 음성으로 재생돼요.</p>}
     </div>
   );

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { N5QuestionCard } from './N5QuestionCard';
+import { GrammarExampleList } from './GrammarExampleList';
 
 interface GrammarLessonCardProps {
   lesson: GrammarLesson;
@@ -12,9 +13,10 @@ interface GrammarLessonCardProps {
   wrongQuestionIds: string[];
   onRecordAnswer: (questionId: string, correct: boolean) => void;
   onComplete: (lessonId: string) => void;
+  showKoreanReading: boolean;
 }
 
-export function GrammarLessonCard({ lesson, completed, wrongQuestionIds, onRecordAnswer, onComplete }: GrammarLessonCardProps) {
+export function GrammarLessonCard({ lesson, completed, wrongQuestionIds, onRecordAnswer, onComplete, showKoreanReading }: GrammarLessonCardProps) {
   const [open, setOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -44,15 +46,7 @@ export function GrammarLessonCard({ lesson, completed, wrongQuestionIds, onRecor
       {open && (
         <div className="mt-4 space-y-4">
           <p className="text-sm leading-6 text-ink">{lesson.explanation}</p>
-          <div className="space-y-2 rounded-card bg-background p-3">
-            {lesson.examples.map((example) => (
-              <div key={example.japanese}>
-                <p className="font-jp font-semibold text-ink">{example.japanese}</p>
-                <p className="text-sm text-muted">{example.korean}</p>
-              </div>
-            ))}
-            <p className="text-xs text-muted">AI 생성 초안 · 자동 규칙 검사 대상</p>
-          </div>
+          <GrammarExampleList examples={lesson.examples} showKoreanReading={showKoreanReading} />
           <div className="space-y-3">
             {lesson.questions.map((question) => (
               <N5QuestionCard

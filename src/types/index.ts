@@ -1,4 +1,5 @@
 // 단어 학습 앱의 공통 도메인 타입을 정의하는 모듈
+import type { N5Progress } from './n5.ts';
 
 export type Category =
   | '인사·표현'
@@ -28,6 +29,7 @@ export type ExampleReviewStatus = 'ai_reviewed' | 'ai_draft';
 
 export interface WordExample {
   japanese: string;
+  reading?: string;
   korean: string;
   clozeJapanese?: string;
   conjugationHint?: string;
@@ -67,6 +69,23 @@ export interface DailyActivity {
   newWords: number;
   kanaScoreTotal: number;
   kanaScoreCount: number;
+}
+
+export interface WeeklyActivityDay {
+  date: string;
+  reviews: number;
+  kanaPractice: number;
+  memorized: number;
+  total: number;
+}
+
+export interface WeeklyActivitySummary {
+  days: WeeklyActivityDay[];
+  total: number;
+  activeDays: number;
+  reviews: number;
+  kanaPractice: number;
+  memorized: number;
 }
 
 export type MasteryStage = 'new' | 'learning' | 'review' | 'familiar' | 'mastered';
@@ -113,6 +132,18 @@ export interface UserProgress {
   wordProgress: Record<string, WordProgress>;
   settings: UserSettings;
 }
+
+export interface ProgressBackup {
+  app: 'jp-vocab';
+  version: 1;
+  exportedAt: string;
+  userProgress: UserProgress;
+  n5Progress: N5Progress;
+}
+
+export type BackupImportResult =
+  | { ok: true; message: string; backup: ProgressBackup }
+  | { ok: false; message: string };
 
 export interface CurriculumLesson {
   id: string;
@@ -165,6 +196,40 @@ export interface PracticeQuestion {
   isRetry?: boolean;
 }
 
+export interface LearningSession {
+  key: number;
+  mode: PracticeMode;
+  questions: PracticeQuestion[];
+  words?: Word[];
+  lesson?: CurriculumLesson;
+}
+
+export interface QuizProgressState {
+  progress: UserProgress;
+  dailyPlan: DailyPlan;
+  activeLesson: CurriculumLesson | null;
+  studyWords: Word[];
+  session: LearningSession | null;
+  notice: string;
+}
+
+export interface QuizProgressActions {
+  onStartSession: (mode: PracticeMode) => void;
+  onExitSession: () => void;
+  onRestartSession: () => void;
+  onReroll: () => void;
+  onReviewWord: (wordId: string, rating: ReviewRating, lesson?: CurriculumLesson, correct?: boolean) => void;
+  onToggleFavorite: (wordId: string) => void;
+  onRecordKanaPractice: (score: number) => void;
+  onSaveQuizScore: (correctCount: number) => void;
+  onShowKoreanReadingChange: (show: boolean) => void;
+}
+
+export interface ProgressContextValue {
+  state: QuizProgressState;
+  actions: QuizProgressActions;
+}
+
 export interface PracticeResult {
   questionId: string;
   wordId: string;
@@ -180,4 +245,29 @@ export interface KanaScore {
   strokeCount: number;
   expectedStrokeCount: number;
   feedback: string;
+}
+
+export interface PronunciationExample {
+  japanese: string;
+  sound: string;
+  meaning: string;
+}
+
+export interface PronunciationRule {
+  id: string;
+  title: string;
+  marker: string;
+  summary: string;
+  examples: [PronunciationExample, PronunciationExample];
+}
+
+export interface PronunciationQuizQuestion {
+  id: string;
+  ruleId: string;
+  ruleTitle: string;
+  summary: string;
+  japanese: string;
+  meaning: string;
+  answer: string;
+  options: string[];
 }

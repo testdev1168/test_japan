@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { LearningGoal, LearningLevel, UserSettings } from '@/types';
 import { DAILY_MINUTE_OPTIONS, GOAL_OPTIONS, LEVEL_OPTIONS } from '@/data/curriculum';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,7 @@ interface OnboardingProps {
   onSave: (settings: UserSettings) => void;
   onCancel?: () => void;
   mode?: 'onboarding' | 'settings';
+  backupSection?: ReactNode;
 }
 
 interface ChoiceProps {
@@ -44,10 +45,14 @@ const STEP_CONTENT = [
   { title: '하루에 얼마나 공부할 수 있나요?', description: '시간에 맞춰 새 단어와 복습 문제 수를 정해요.' },
 ];
 
-export function Onboarding({ settings, onSave, onCancel, mode = 'onboarding' }: OnboardingProps) {
+export function Onboarding({ settings, onSave, onCancel, mode = 'onboarding', backupSection }: OnboardingProps) {
   const [draft, setDraft] = useState<UserSettings>({ ...settings, onboarded: true });
   const [step, setStep] = useState(0);
   const isSettings = mode === 'settings';
+
+  useEffect(() => {
+    setDraft({ ...settings, onboarded: true });
+  }, [settings]);
 
   const goalSection = (
     <section>
@@ -123,7 +128,7 @@ export function Onboarding({ settings, onSave, onCancel, mode = 'onboarding' }: 
         </div>
 
         {isSettings ? (
-          <div className="space-y-7">{goalSection}{levelSection}{minutesSection}</div>
+          <div className="space-y-7">{goalSection}{levelSection}{minutesSection}{backupSection}</div>
         ) : (
           <>
             <div className="mb-6 flex gap-2" aria-label={`${step + 1} / 3 단계`}>
