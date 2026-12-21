@@ -1,0 +1,175 @@
+import type {
+  Category,
+  CurriculumLesson,
+  CurriculumUnit,
+  DailyPlan,
+  LearningGoal,
+  LearningLevel,
+  UserProgress,
+  Word,
+} from '../types/index.ts';
+import { todayKey } from '../utils/date.ts';
+import { getDueWords } from '../utils/srs.ts';
+import { ALL_WORDS, wordsByCategory } from './index.ts';
+
+export const LESSON_SIZE = 10;
+
+export const GOAL_OPTIONS: Array<{
+  value: LearningGoal;
+  label: string;
+  description: string;
+  icon: string;
+  categories: Category[];
+}> = [
+  {
+    value: 'jlpt',
+    label: 'JLPT N5 정복',
+    description: '11개 카테고리를 순서대로 학습해요.',
+    icon: '🎌',
+    categories: ['인사·표현', '숫자·수량', '날짜·시간', '가족', '동사', '형용사', '일상·사물', '음식', '동물', '장소·여행', '기타'],
+  },
+  {
+    value: 'travel',
+    label: '일본 여행',
+    description: '인사, 이동, 음식, 숙소 표현을 우선해요.',
+    icon: '✈️',
+    categories: ['인사·표현', '숫자·수량', '날짜·시간', '장소·여행', '음식', '일상·사물', '동사', '형용사'],
+  },
+  {
+    value: 'daily',
+    label: '일상 회화',
+    description: '가족과 일상에서 쓰는 표현을 익혀요.',
+    icon: '💬',
+    categories: ['인사·표현', '가족', '일상·사물', '음식', '동물', '동사', '형용사', '장소·여행'],
+  },
+  {
+    value: 'foundation',
+    label: '기초 다지기',
+    description: '핵심 단어와 문형부터 차근차근 시작해요.',
+    icon: '🌱',
+    categories: ['인사·표현', '숫자·수량', '날짜·시간', '일상·사물', '동사', '형용사'],
+  },
+];
+
+export const LEVEL_OPTIONS: Array<{ value: LearningLevel; label: string; description: string }> = [
+  { value: 'beginner', label: '처음 시작해요', description: '히라가나와 일본어가 익숙하지 않아요.' },
+  { value: 'elementary', label: '기초는 알고 있어요', description: '가나를 읽고 간단한 단어를 알고 있어요.' },
+  { value: 'n5', label: 'N5 수준을 점검하고 싶어요', description: '아는 단어를 복습하고 빈틈을 메우고 싶어요.' },
+];
+
+export const DAILY_MINUTE_OPTIONS = [10, 15, 20, 30];
+
+const UNIT_DESCRIPTIONS: Record<Category, string> = {
+  '인사·표현': '만날 때와 헤어질 때 쓰는 기본 표현',
+  '숫자·수량': '가격과 수량을 말하는 데 필요한 표현',
+  '날짜·시간': '언제 하는지 이야기하는 표현',
+  가족: '가족과 사람을 소개하는 단어',
+  동사: '행동과 상태를 나타내는 말',
+  형용사: '모양과 감정을 설명하는 말',
+  '일상·사물': '집과 생활에서 자주 보는 것들',
+  음식: '먹고 마시는 것들에 대한 단어',
+  동물: '동물을 부르는 이름',
+  '장소·여행': '이동과 장소를 표현하는 단어',
+  기타: '학습을 넓혀주는 유용한 표현',
+};
+
+export function getGoalDetails(goal: LearningGoal) {
+  return GOAL_OPTIONS.find((option) => option.value === goal) ?? GOAL_OPTIONS[0];
+}
+
+export function getCurriculum(goal: LearningGoal): CurriculumUnit[] {
+  const { categories } = getGoalDetails(goal);
+  return categories.map((category) => {
+    const words = wordsByCategory(category);
+    const lessons: CurriculumLesson[] = [];
+    for (let offset = 0; offset < words.length; offset += LESSON_SIZE) {
+      const lessonWords = words.slice(offset, offset + LESSON_SIZE);
+      const index = Math.floor(offset / LESSON_SIZE) + 1;
+      lessons.push({
+        id: `${category}-${index}`,
+        category,
+        index,
+        title: `${category} ${index}단계`,
+        wordIds: lessonWords.map((word) => word.id),
+      });
+    }
+    return { category, title: category, description: UNIT_DESCRIPTIONS[category], lessons };
+  }).filter((unit) => unit.lessons.length > 0);
+}
+
+export function getAllLessons(curriculum: CurriculumUnit[]): CurriculumLesson[] {
+  return curriculum.flatMap((unit) => unit.lessons);
+}
+
+export function getLessonById(
+  curriculum: CurriculumUnit[],
+  lessonId: string | null,
+): CurriculumLesson | null {
+  if (!lessonId) return null;
+  return getAllLessons(curriculum).find((lesson) => lesson.id === lessonId) ?? null;
+}
+
+export function isLessonComplete(
+  lesson: CurriculumLesson,
+  progress: Pick<UserProgress, 'wordProgress' | 'completedLessonIds'>,
+): boolean {
+  if (progress.completedLessonIds.includes(lesson.id)) return true;
+  return lesson.wordIds.every((wordId) => {
+    const wordProgress = progress.wordProgress[wordId];
+    return !!wordProgress && wordProgress.correctCount > 0;
+  });
+}
+
+export function getNextLesson(
+  curriculum: CurriculumUnit[],
+  progress: Pick<UserProgress, 'wordProgress' | 'completedLessonIds'>,
+): CurriculumLesson | null {
+  return getAllLessons(curriculum).find((lesson) => !isLessonComplete(lesson, progress)) ?? null;
+}
+
+export function buildDailyPlan(
+  words: Word[],
+  progress: UserProgress,
+  curriculum: CurriculumUnit[],
+  activeLesson: CurriculumLesson | null,
+  today = todayKey(),
+): DailyPlan {
+  const capacity = Math.max(5, Math.min(50, progress.settings.dailyMinutes));
+  const newWordRatio = progress.settings.level === 'beginner'
+    ? 0.3
+    : progress.settings.level === 'n5'
+      ? 0.5
+      : 0.4;
+  const newLimit = Math.max(1, Math.round(capacity * newWordRatio));
+  const lesson = activeLesson ?? getNextLesson(curriculum, progress);
+  const wordMap = new Map(words.map((word) => [word.id, word]));
+  const lessonWords = lesson
+    ? lesson.wordIds.map((wordId) => wordMap.get(wordId)).filter((word): word is Word => !!word)
+    : [];
+  const unseenWords = lessonWords.filter((word) => {
+    const wordProgress = progress.wordProgress[word.id];
+    return !wordProgress || wordProgress.lastReviewedAt === null;
+  });
+  const dueWords = getDueWords(words, progress.wordProgress, today);
+  const activity = progress.dailyActivity[today];
+  const remainingCapacity = Math.max(0, capacity - (activity?.reviews ?? 0));
+  const remainingNewLimit = Math.max(0, newLimit - (activity?.newWords ?? 0));
+  const newWords = unseenWords.slice(0, remainingNewLimit);
+  const reviewWords = dueWords.slice(0, Math.max(0, remainingCapacity - newWords.length));
+
+  return {
+    lesson,
+    newWords,
+    reviewWords,
+    words: [...newWords, ...reviewWords],
+    capacity,
+    newLimit,
+  };
+}
+
+export function getLessonWords(lesson: CurriculumLesson | null): Word[] {
+  if (!lesson) return [];
+  return lesson.wordIds
+    .map((wordId) => ALL_WORDS.find((word) => word.id === wordId))
+    .filter((word): word is Word => !!word);
+}

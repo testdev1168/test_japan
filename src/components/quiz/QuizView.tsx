@@ -1,70 +1,146 @@
-import { useEffect, useState } from 'react';
-import type { Word } from '@/types';
-import { QUIZ_STUDY_SIZE } from '@/data';
-import { useQuiz } from '@/hooks/useQuiz';
-import { QuizPlay } from './QuizPlay';
+// 학습 홈과 활성화된 학습 세션을 연결하는 화면 컴포넌트
+import { useState } from 'react';
+import type {
+  CurriculumLesson,
+  DailyPlan,
+  PracticeMode,
+  PracticeResult,
+  ReviewRating,
+  UserProgress,
+  Word,
+} from '@/types';
+import { ALL_WORDS } from '@/data';
+import type { LearningSession } from '@/utils/practice-session';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { PracticeSession } from '@/components/practice/PracticeSession';
+import { WordStudySession } from '@/components/practice/WordStudySession';
+import { PracticeModeMenu, getPracticeModeTitle } from './PracticeModeMenu';
 import { QuizStudy } from './QuizStudy';
 
-type Phase = 'study' | 'play';
-
 interface QuizViewProps {
-  studyWords: Word[]; // App에서 관리 — 메뉴 이동 시 유지, reroll 시에만 변경
+  progress: UserProgress;
+  dailyPlan: DailyPlan;
+  activeLesson: CurriculumLesson | null;
+  studyWords: Word[];
+  session: LearningSession | null;
+  notice: string;
+  onStartSession: (mode: PracticeMode) => void;
+  onExitSession: () => void;
+  onRestartSession: () => void;
   onReroll: () => void;
-  onQuizAnswer: (correct: boolean) => void; // 오늘 퀴즈 활동 기록
-  onGameOver: (correctCount: number) => void;
+  onReviewWord: (wordId: string, rating: ReviewRating, lesson?: CurriculumLesson, correct?: boolean) => void;
+  onToggleFavorite: (wordId: string) => void;
+  onRecordKanaPractice: (score: number) => void;
+  onSaveQuizScore: (correctCount: number) => void;
+  onShowKoreanReadingChange: (show: boolean) => void;
 }
 
-/** 퀴즈 — 1단계: 랜덤 단어 외우기 → 2단계: 4지선다 퀴즈 */
-export function QuizView({ studyWords, onReroll, onQuizAnswer, onGameOver }: QuizViewProps) {
-  const [phase, setPhase] = useState<Phase>('study');
-  const { state, currentWord, start, selectOption, next } = useQuiz(studyWords);
+export function QuizView({
+  progress,
+  dailyPlan,
+  activeLesson,
+  studyWords,
+  session,
+  notice,
+  onStartSession,
+  onExitSession,
+  onRestartSession,
+  onReroll,
+  onReviewWord,
+  onToggleFavorite,
+  onRecordKanaPractice,
+  onSaveQuizScore,
+  onShowKoreanReadingChange,
+}: QuizViewProps) {
+  const [showStudy, setShowStudy] = useState(false);
+  const lesson = activeLesson ?? dailyPlan.lesson;
+  const mistakeCount = ALL_WORDS.filter((word) => (progress.wordProgress[word.id]?.incorrectCount ?? 0) > 0).length;
+  const exampleCount = ALL_WORDS.filter((word) => word.examples.length > 0).length;
 
-  useEffect(() => {
-    if (phase === 'play') start();
-  }, [phase, start]);
+  const completeSession = (results: PracticeResult[]) => {
+    if (!session) return;
+    onSaveQuizScore(results.filter((result) => result.correct).length);
+  };
 
-  useEffect(() => {
-    if (state.gameOver) onGameOver(state.correctCount);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.gameOver]);
+  if (session?.mode === 'study') {
+    return (
+      <WordStudySession
+        key={session.key}
+        words={session.words ?? []}
+        progress={progress}
+        onRate={(wordId, rating) => onReviewWord(wordId, rating, session.lesson)}
+        onToggleFavorite={onToggleFavorite}
+        onRecordKanaPractice={onRecordKanaPractice}
+        onExit={onExitSession}
+        onShowKoreanReadingChange={onShowKoreanReadingChange}
+      />
+    );
+  }
 
-  const hearts = Array.from({ length: state.maxHearts }, (_, i) => i < state.hearts);
+  if (session) {
+    return (
+      <PracticeSession
+        key={session.key}
+        title={getPracticeModeTitle(session.mode)}
+        questions={session.questions}
+        progress={progress}
+        onAnswer={(wordId, correct, rating) => onReviewWord(wordId, rating, session.lesson, correct)}
+        onExit={onExitSession}
+        onRestart={onRestartSession}
+        onComplete={completeSession}
+        onShowKoreanReadingChange={onShowKoreanReadingChange}
+      />
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-brand">랜덤 단어 외우기 & 퀴즈</h1>
-          <p className="text-sm text-muted">
-            {phase === 'study'
-              ? `전체 단어장에서 랜덤 ${QUIZ_STUDY_SIZE}개를 먼저 외운 뒤, 그 단어로 퀴즈를 풀어요.`
-              : `외운 ${state.wordIds.length}개로 4지선다 퀴즈를 풀어요.`}
-          </p>
-        </div>
-        {phase === 'study' && (
-          <button
-            onClick={() => setPhase('play')}
-            className="rounded-card border-2 border-accent bg-surface px-4 py-2 text-sm font-bold text-accent shadow-card transition hover:bg-accent hover:text-white active:scale-95"
-          >
-            퀴즈 테스트 시작!
-          </button>
-        )}
+    <div className="space-y-7">
+      <div>
+        <h1 className="text-2xl font-bold text-brand">학습 센터</h1>
+        <p className="text-sm text-muted">복습 알고리즘에 따라 오늘의 문제를 구성하고, 원하는 방식으로 연습해 보세요.</p>
       </div>
 
-      {phase === 'study' ? (
-        <QuizStudy words={studyWords} onReroll={onReroll} />
-      ) : (
-        <QuizPlay
-          state={state}
-          currentWord={currentWord}
-          hearts={hearts}
-          onSelectOption={selectOption}
-          onNext={next}
-          onRestart={start}
-          onBackToStudy={() => setPhase('study')}
-          onQuizAnswer={onQuizAnswer}
-        />
-      )}
+      {notice && <Card className="border-accent/30 bg-accent/5 p-4 text-sm text-ink" role="status">{notice}</Card>}
+
+      <Card className="border-accent/20 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-brand">오늘의 추천 학습</h2>
+              <Badge tone="accent">SRS 복습</Badge>
+            </div>
+            <p className="mt-2 text-sm text-muted">{lesson?.title ?? '자유 복습'} · 새 단어 {dailyPlan.newWords.length}개 · 복습 {dailyPlan.reviewWords.length}개</p>
+          </div>
+          <Button type="button" onClick={() => onStartSession('daily')} disabled={dailyPlan.words.length === 0}>학습 시작</Button>
+        </div>
+        <p className="mt-4 text-xs leading-5 text-muted">정답은 복습 간격을 늘리고, 오답은 간격을 줄여 오늘 다시 출제해요.</p>
+      </Card>
+
+      <PracticeModeMenu
+        mistakeCount={mistakeCount}
+        exampleCount={exampleCount}
+        onStart={onStartSession}
+      />
+
+      <section>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">랜덤 단어 미리 보기</h2>
+            <p className="text-sm text-muted">퀴즈 전에 단어와 발음을 자유롭게 살펴보세요.</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => setShowStudy((current) => !current)}>
+            {showStudy ? '닫기' : '단어 30개 보기'}
+          </Button>
+        </div>
+        {showStudy && <div className="mt-4"><QuizStudy
+          words={studyWords}
+          onReroll={onReroll}
+          showKoreanReading={progress.settings.showKoreanReading}
+          onShowKoreanReadingChange={onShowKoreanReadingChange}
+        /></div>}
+      </section>
     </div>
   );
 }

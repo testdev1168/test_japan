@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { createServer } from 'vite';
+
+test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', async (context) => {
+  const server = await createServer({
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'silent',
+  });
+  context.after(() => server.close());
+
+  const [dashboardModule, studyModule, dataModule, curriculumModule, progressModule] = await Promise.all([
+    server.ssrLoadModule('/src/components/dashboard/DashboardView.tsx'),
+    server.ssrLoadModule('/src/components/practice/WordStudySession.tsx'),
+    server.ssrLoadModule('/src/data/index.ts'),
+    server.ssrLoadModule('/src/data/curriculum.ts'),
+    server.ssrLoadModule('/src/utils/storage.ts'),
+  ]);
+
+  const progress = progressModule.createDefaultProgress();
+  const curriculum = curriculumModule.getCurriculum('jlpt');
+  const dailyPlan = curriculumModule.buildDailyPlan(dataModule.ALL_WORDS, progress, curriculum, curriculum[0].lessons[0], '2026-01-01');
+  const dashboardHtml = renderToString(createElement(dashboardModule.DashboardView, {
+    progress,
+    todayActivity: progressModule.emptyDailyActivity(),
+    curriculum,
+    dailyPlan,
+    onSelectLesson: () => {},
+    onStartDaily: () => {},
+    onOpenSettings: () => {},
+    onShowKoreanReadingChange: () => {},
+  }));
+  for (const text of ['JLPT N5 단어장', '오늘의 목표', '복습 대기', '오늘의 추천 단어', '한글 발음 표시', '오늘의 레슨', '전체 N5 단어 마스터리']) {
+    assert.ok(dashboardHtml.includes(text), text);
+  }
+
+  const studyHtml = renderToString(createElement(studyModule.WordStudySession, {
+    words: [dataModule.ALL_WORDS[0]],
+    progress,
+    onRate: () => {},
+    onToggleFavorite: () => {},
+    onRecordKanaPractice: () => {},
+    onExit: () => {},
+    onShowKoreanReadingChange: () => {},
+  }));
+  const studyContent = studyHtml.replace(/<!--.*?-->/g, '');
+  for (const text of [
+    '일본어 N5 단어 · 쓰기',
+    '1 / 1',
+    '북마크 추가',
+    '한글 발음 표시',
+    '발음 듣기',
+    '획순에 맞춰 쓰기',
+    '지우기',
+    '윤곽 보기',
+    'SRS 복습 평가',
+    '다시',
+    '어려움',
+    '좋음',
+    '쉬움',
+    'kana-write-canvas',
+    'safe-area-inset-bottom',
+    '<canvas',
+  ]) {
+    assert.ok(studyContent.includes(text), text);
+  }
+});

@@ -1,38 +1,79 @@
-// localStorage 저장/복원 유틸
-import type { UserProgress } from '@/types';
+// 학습 진도와 설정의 브라우저 저장·복원·마이그레이션을 담당하는 모듈
+import type { UserProgress, UserSettings } from '../types/index.ts';
+import { emptyDailyActivity } from './activity.ts';
 
-const STORAGE_KEY = 'jp-vocab-progress-v2';
+export { emptyDailyActivity };
 
-export const DEFAULT_PROGRESS: UserProgress = {
-  xp: 0,
-  streak: 0,
-  lastStudyDate: null,
-  memorizedWordIds: [],
-  favoriteWordIds: [],
-  completedQuestIds: [],
-  quizBestScore: 0,
-  dailyActivity: {},
+const STORAGE_KEY = 'jp-vocab-progress-v3';
+const LEGACY_STORAGE_KEY = 'jp-vocab-progress-v2';
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  onboarded: false,
+  goal: 'jlpt',
+  level: 'beginner',
+  dailyMinutes: 15,
+  showKoreanReading: true,
 };
 
+export function createDefaultProgress(): UserProgress {
+  return {
+    xp: 0,
+    streak: 0,
+    lastStudyDate: null,
+    memorizedWordIds: [],
+    favoriteWordIds: [],
+    completedQuestIds: [],
+    completedLessonIds: [],
+    quizBestScore: 0,
+    dailyActivity: {},
+    wordProgress: {},
+    settings: { ...DEFAULT_SETTINGS },
+  };
+}
+
+export const DEFAULT_PROGRESS: UserProgress = createDefaultProgress();
+
 export function loadProgress(): UserProgress {
+  const defaults = createDefaultProgress();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_PROGRESS };
-    return { ...DEFAULT_PROGRESS, ...(JSON.parse(raw) as Partial<UserProgress>) };
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<UserProgress>;
+    const dailyActivity = Object.fromEntries(
+      Object.entries(parsed.dailyActivity ?? {}).map(([date, activity]) => [
+        date,
+        { ...emptyDailyActivity(), ...activity },
+      ]),
+    );
+    return {
+      ...defaults,
+      ...parsed,
+      memorizedWordIds: Array.isArray(parsed.memorizedWordIds) ? parsed.memorizedWordIds : [],
+      favoriteWordIds: Array.isArray(parsed.favoriteWordIds) ? parsed.favoriteWordIds : [],
+      completedQuestIds: Array.isArray(parsed.completedQuestIds) ? parsed.completedQuestIds : [],
+      completedLessonIds: Array.isArray(parsed.completedLessonIds) ? parsed.completedLessonIds : [],
+      dailyActivity,
+      wordProgress: parsed.wordProgress ?? {},
+      settings: { ...defaults.settings, ...parsed.settings },
+    };
   } catch {
-    return { ...DEFAULT_PROGRESS };
+    return defaults;
   }
 }
 
 export function saveProgress(progress: UserProgress): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    return;
+  }
 }
 
 export function resetProgress(): void {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LEGACY_STORAGE_KEY);
 }
 
-// 퀴즈 학습용 랜덤 단어 id 저장 — 새로고침해도 유지, '랜덤 단어 뽑기'를 누를 때만 갱신
 const QUIZ_STUDY_KEY = 'jp-vocab-quiz-study-v1';
 
 export function loadQuizStudyIds(): string[] | null {
@@ -40,7 +81,7 @@ export function loadQuizStudyIds(): string[] | null {
     const raw = localStorage.getItem(QUIZ_STUDY_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as string[]) : null;
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : null;
   } catch {
     return null;
   }
@@ -50,6 +91,6 @@ export function saveQuizStudyIds(ids: string[]): void {
   try {
     localStorage.setItem(QUIZ_STUDY_KEY, JSON.stringify(ids));
   } catch {
-    // 저장 실패(용량/권한) 시 무시 — 세션 내에서는 그대로 동작
+    return;
   }
 }

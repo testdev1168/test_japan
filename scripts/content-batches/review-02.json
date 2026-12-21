@@ -1,0 +1,429 @@
+[
+  {
+    "wordId": "w-sakana",
+    "engineA": "어제 생선을 먹었습니다.",
+    "backTranslation": "昨日、魚を食べました。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-ringo",
+    "engineA": "책상 위에 사과가 있습니다.",
+    "backTranslation": "机の上にりんごがあります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-ushi",
+    "engineA": "소는 천천히 걸습니다.",
+    "backTranslation": "牛はゆっくり歩きます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-machi",
+    "engineA": "제가 사는 마을은 작습니다.",
+    "backTranslation": "私が住んでいる町は小さいです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-fuku",
+    "engineA": "새 옷을 샀습니다.",
+    "backTranslation": "新しい服を買いました。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-daijoubu",
+    "engineA": "이제 괜찮습니다.",
+    "backTranslation": "もう大丈夫です。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-yon",
+    "engineA": "사과 네 개를 샀습니다.",
+    "backTranslation": "りんごを四つ買いました。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-juu",
+    "engineA": "10시에 잡니다.",
+    "backTranslation": "十時に寝ます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-ikutsu",
+    "engineA": "귤이 몇 개 있습니까?",
+    "backTranslation": "みかんはいくつありますか。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-chotto",
+    "engineA": "잠깐 기다려 주세요.",
+    "backTranslation": "ちょっと待ってください。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-maiasa",
+    "engineA": "매일 아침 6시에 일어납니다.",
+    "backTranslation": "毎朝六時に起きます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-rainen",
+    "engineA": "내년에 일본에 갑니다.",
+    "backTranslation": "来年日本へ行きます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-gogo",
+    "engineA": "오후부터 비입니다.",
+    "backTranslation": "午後から雨です。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-karendaa",
+    "engineA": "방에 달력이 있습니다.",
+    "backTranslation": "部屋にカレンダーがあります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-imouto",
+    "engineA": "여동생이 한 명 있습니다.",
+    "backTranslation": "妹が一人います。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-obasan",
+    "engineA": "아줌마 집에 갑니다.",
+    "backTranslation": "おばさんの家に行きます。",
+    "aiReviewStatus": "review_needed",
+    "aiReviewNote": "'おばさん'은 가족(이모·고모)과 중년 여성(아줌마)을 모두 가리켜 해석이 갈릴 수 있음. 입력 JSON의 의미('아줌마') 기준으로 번역했으나 확인이 필요함. 같은 AI의 검토이며 원어민 검수가 아님."
+  },
+  {
+    "wordId": "w-uru",
+    "engineA": "생선을 파는 가게는 역 근처입니다.",
+    "backTranslation": "魚を売る店は駅の近くです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-sentaku-suru",
+    "engineA": "빨래할 시간이 없습니다.",
+    "backTranslation": "洗濯する時間がありません。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-shimeru",
+    "engineA": "매일 밤 9시에 가게를 닫습니다.",
+    "backTranslation": "毎晩九時に店を閉めます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-motsu",
+    "engineA": "우산을 든 사람은 누구입니까?",
+    "backTranslation": "傘を持っている人はだれですか。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-wasureru",
+    "engineA": "약속을 잊는 것은 안 됩니다.",
+    "backTranslation": "約束を忘れるのはだめです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kaeru",
+    "engineA": "매일 7시에 집에 돌아갑니다.",
+    "backTranslation": "毎日七時に家に帰ります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-wataru",
+    "engineA": "아이는 혼자서 다리를 건넙니다.",
+    "backTranslation": "子供は一人で橋を渡ります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-nugu",
+    "engineA": "집에서는 신발을 벗습니다.",
+    "backTranslation": "家では靴を脱ぎます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kekkon-suru",
+    "engineA": "내년에 결혼합니다.",
+    "backTranslation": "来年結婚します。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-shinpai-suru",
+    "engineA": "걱정할 것 없습니다.",
+    "backTranslation": "心配することはありません。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-erabu",
+    "engineA": "선물을 고르는 것은 어렵습니다.",
+    "backTranslation": "プレゼントを選ぶのは難しいです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-mukae-ni-iku",
+    "engineA": "역에 친구를 마중하러 갑니다.",
+    "backTranslation": "駅に友達を迎えに行きます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-suzushii",
+    "engineA": "오늘은 시원합니다.",
+    "backTranslation": "今日は涼しいです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-hayai",
+    "engineA": "저는 일찍 일어납니다.",
+    "backTranslation": "私は早く起きます。",
+    "aiReviewStatus": "corrected",
+    "aiReviewNote": "원래 예문 'この電車は早いです。'(이 전철은 빠릅니다)는 早い가 속도 의미(本来는 速い)로 오해될 수 있어, '이르다' 의미가 분명한 '私は起きるのが早いです。'로 일본어 예문과 한국어를 함께 수정함. 같은 AI의 검토이며 원어민 검수가 아님."
+  },
+  {
+    "wordId": "w-nagai",
+    "engineA": "이 길은 깁니다.",
+    "backTranslation": "この道は長いです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-sabishii",
+    "engineA": "혼자 있으면 외롭습니다.",
+    "backTranslation": "一人でいると寂しいです。",
+    "aiReviewStatus": "corrected",
+    "aiReviewNote": "의미는 같지만 한국어 '혼자는 외롭습니다'가 직역투로 어색해 '혼자 있으면 외롭습니다'로 다듬음. 일본어 예문('一人は寂しいです。')은 유지함. 같은 AI의 검토이며 원어민 검수가 아님."
+  },
+  {
+    "wordId": "w-shizuka",
+    "engineA": "도서관 안은 조용합니다.",
+    "backTranslation": "図書館の中は静かです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-taisetsu",
+    "engineA": "가족은 소중합니다.",
+    "backTranslation": "家族は大切です。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-daisuki",
+    "engineA": "저는 개를 아주 좋아합니다.",
+    "backTranslation": "私は犬が大好きです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-konbini",
+    "engineA": "집 근처에 편의점이 있습니다.",
+    "backTranslation": "家の近くにコンビニがあります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-toshokan",
+    "engineA": "도서관에서 책을 읽습니다.",
+    "backTranslation": "図書館で本を読みます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-oshiro",
+    "engineA": "일요일에 성에 갑니다.",
+    "backTranslation": "日曜日にお城へ行きます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-pasokon",
+    "engineA": "회사에서 PC를 사용합니다.",
+    "backTranslation": "会社でパソコンを使います。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-doa",
+    "engineA": "문이 열려 있습니다.",
+    "backTranslation": "ドアが開いています。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kami",
+    "engineA": "종이에 이름을 적습니다.",
+    "backTranslation": "紙に名前を書きます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-mahura",
+    "engineA": "추워서 머플러를 둘러요.",
+    "backTranslation": "寒いのでマフラーをします。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kippu",
+    "engineA": "역에서 표를 삽니다.",
+    "backTranslation": "駅で切符を買います。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-tenki",
+    "engineA": "오늘은 날씨가 좋습니다.",
+    "backTranslation": "今日はいい天気です。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-tenpura",
+    "engineA": "튀김을 좋아합니다.",
+    "backTranslation": "天ぷらが好きです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-udon",
+    "engineA": "우동 하나 주세요.",
+    "backTranslation": "うどんを一つください。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-shio",
+    "engineA": "소금과 설탕을 샀습니다.",
+    "backTranslation": "塩と砂糖を買いました。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-raion",
+    "engineA": "사자는 고기를 먹습니다.",
+    "backTranslation": "ライオンは肉を食べます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-hashi",
+    "engineA": "강에 다리가 있습니다.",
+    "backTranslation": "川に橋があります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kouen",
+    "engineA": "공원에서 아이들이 놀고 있습니다.",
+    "backTranslation": "公園で子供たちが遊んでいます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-keisatsu",
+    "engineA": "경찰에게 길을 물었습니다.",
+    "backTranslation": "警察に道を聞きました。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kaishain",
+    "engineA": "형은 회사원입니다.",
+    "backTranslation": "兄は会社員です。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kashu",
+    "engineA": "가수가 되고 싶습니다.",
+    "backTranslation": "歌手になりたいです。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-kotchi",
+    "engineA": "이쪽을 보세요.",
+    "backTranslation": "こっちを見てください。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-zenzen",
+    "engineA": "전혀 모르겠습니다.",
+    "backTranslation": "全然わかりません。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-saki-ni",
+    "engineA": "먼저 가보겠습니다.",
+    "backTranslation": "先に帰ります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-ongaku",
+    "engineA": "음악을 듣습니다.",
+    "backTranslation": "音楽を聞きます。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-yakusoku",
+    "engineA": "내일 친구와 약속이 있습니다.",
+    "backTranslation": "明日友達と約束があります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-imi",
+    "engineA": "이 말의 뜻은 무엇입니까?",
+    "backTranslation": "この言葉の意味は何ですか。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-hidari",
+    "engineA": "왼쪽에 공원이 있습니다.",
+    "backTranslation": "左に公園があります。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  },
+  {
+    "wordId": "w-ushiro",
+    "engineA": "제 뒤에 서 주세요.",
+    "backTranslation": "私の後ろに立ってください。",
+    "aiReviewStatus": "aligned",
+    "aiReviewNote": ""
+  }
+]

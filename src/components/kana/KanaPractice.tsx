@@ -1,120 +1,159 @@
+// 가나 행·글자 선택과 필기 연습 화면을 렌더링하는 컴포넌트
 import { useEffect, useMemo, useState } from 'react';
 import { KANA_ROWS, kanaOfRow, type KanaChar } from '@/data/kana';
-import { useDrawing } from '@/hooks/useDrawing';
-import { speakJapanese } from '@/utils/tts';
+import { useWritingPractice } from '@/hooks/useWritingPractice';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { WordAudioButtons } from '@/components/words/WordAudioButtons';
 import { StrokeOverlay } from './StrokeOverlay';
+import { WritingCanvas } from './WritingCanvas';
 
 interface KanaPracticeProps {
   chars: KanaChar[];
+  onRecordPractice: (score: number) => void;
 }
 
-/** 쓰기 연습 — 큰 글자 + 획순 가이드 + 들어보기 + 따라 그리는 캔버스 */
-export function KanaPractice({ chars }: KanaPracticeProps) {
+export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
   const [row, setRow] = useState(KANA_ROWS[0]);
   const [kana, setKana] = useState('');
-  const { canvasRef, clear, onPointerDown, onPointerMove, onPointerUp, onPointerCancel } = useDrawing();
-
+  const [guideKey, setGuideKey] = useState(0);
   const rowChars = useMemo(() => kanaOfRow(chars, row), [chars, row]);
-  const current = rowChars.find((k) => k.kana === kana) ?? rowChars[0];
+  const current = rowChars.find((char) => char.kana === kana) ?? rowChars[0];
+  const audioWord = useMemo(() => ({
+    id: `kana-${current.kana}`,
+    japanese: current.kana,
+    kanaReading: current.kana,
+    reading: current.ko,
+    meaning: current.romaji,
+    romaji: current.romaji,
+    category: '기타' as const,
+    emoji: 'あ',
+    memorized: false,
+    partOfSpeech: 'expression' as const,
+    examples: [],
+    relatedWordIds: [],
+    contentStatus: 'basic' as const,
+  }), [current]);
+  const {
+    canvasRef,
+    strokeCount,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+    score,
+    clearScore,
+    reset,
+    scoreDrawing,
+  } = useWritingPractice({
+    kana: current.kana,
+    expectedStrokeCount: current.strokeCount,
+    onRecordPractice,
+  });
 
-  // 다른 글자를 선택하면 그린 선 자동 삭제
   useEffect(() => {
-    clear();
-  }, [current.kana, clear]);
-
-  const pickRow = (r: string) => {
-    setRow(r);
-    setKana('');
-  };
+    reset();
+    setGuideKey(0);
+  }, [current.kana, reset]);
 
   return (
-    <section className="space-y-4 rounded-card border border-border bg-surface p-4 shadow-card sm:p-6">
+    <section className="space-y-6 rounded-card border border-border bg-surface p-4 shadow-card sm:p-6">
       <div>
-        <h2 className="text-lg font-bold text-brand">쓰기 연습</h2>
-        <p className="text-sm text-muted">행을 고르고 글자를 선택한 뒤, 획순을 보고 아래 캔버스에 따라 써보세요.</p>
+        <h2 className="text-lg font-bold">쓰기 연습과 채점</h2>
+        <p className="text-sm text-muted">행과 글자를 고르고 윤곽을 따라 써보세요. 모양과 획 수로 점수를 매겨드려요.</p>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {KANA_ROWS.map((r) => (
+      <div className="flex gap-2 overflow-x-auto pb-2">
+        {KANA_ROWS.map((rowName) => (
           <button
-            key={r}
-            onClick={() => pickRow(r)}
-            className={`whitespace-nowrap rounded-badge px-3 py-1.5 text-xs font-bold transition ${
-              row === r ? 'bg-accent text-white shadow-sm' : 'border border-border bg-background text-muted hover:text-ink'
-            }`}
+            key={rowName}
+            type="button"
+            onClick={() => { setRow(rowName); setKana(''); clearScore(); }}
+            className={`whitespace-nowrap rounded-button px-3 py-2 text-xs font-bold transition ${row === rowName ? 'bg-accent text-white shadow-sm' : 'border border-border bg-surface text-muted hover:border-accent hover:text-accent'}`}
           >
-            {r}
+            {rowName}행
           </button>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        {rowChars.map((k) => (
+      <div className="flex flex-wrap gap-2">
+        {rowChars.map((char) => (
           <button
-            key={k.kana}
-            onClick={() => setKana(k.kana)}
-            className={`flex h-9 w-9 items-center justify-center rounded-button border font-jp text-base font-bold transition sm:h-11 sm:w-11 sm:text-lg ${
-              current.kana === k.kana
-                ? 'border-accent bg-accent text-white shadow-sm'
-                : 'border-border bg-surface text-ink hover:border-accent hover:text-accent'
-            }`}
+            key={char.kana}
+            type="button"
+            onClick={() => { setKana(char.kana); clearScore(); }}
+            aria-pressed={current.kana === char.kana}
+            className={`flex h-11 w-11 items-center justify-center rounded-button border font-jp text-lg font-bold transition ${current.kana === char.kana ? 'border-accent bg-accent text-white' : 'border-border bg-surface text-ink hover:border-accent'}`}
           >
-            {k.kana}
+            {char.kana}
           </button>
         ))}
-        <span className="ml-1 text-xs font-semibold text-muted">{row}행</span>
       </div>
 
-      <div className="mx-auto w-full max-w-sm rounded-card border border-border bg-background p-3 sm:p-4">
-        <div className="relative mx-auto flex h-44 w-44 items-center justify-center sm:h-56 sm:w-56 md:h-64 md:w-64">
-          <span className="font-jp select-none text-[80px] font-bold leading-none text-ink sm:text-[110px] md:text-[130px]">
-            {current.kana}
-          </span>
-          {current.strokes && <StrokeOverlay strokes={current.strokes} />}
+      <div className="mx-auto w-full max-w-md rounded-card bg-background p-4">
+        <div className="relative mx-auto h-52 w-52 overflow-hidden rounded-card border border-border bg-surface sm:h-64 sm:w-64">
+          <span className="pointer-events-none absolute left-1/2 top-0 h-full w-px bg-border" />
+          <span className="pointer-events-none absolute left-0 top-1/2 h-px w-full bg-border" />
+          <span className="pointer-events-none absolute inset-3 border border-dashed border-border" />
+          <StrokeOverlay key={`${current.kana}-${guideKey}`} kana={current.kana} strokes={current.strokes} animate={guideKey > 0} />
         </div>
-        <div className="mt-4 flex flex-col items-center gap-3">
-          <button
-            onClick={() => speakJapanese(current.kana)}
-            className="rounded-badge border border-border bg-surface px-4 py-1.5 text-sm font-semibold text-ink shadow-card transition hover:border-accent hover:text-accent active:scale-95"
-          >
-            🔊 들어보기
-          </button>
-          <span className="text-2xl font-bold text-accent">{current.romaji}</span>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <Badge tone="accent">권장 {current.strokeCount}획</Badge>
+          <Badge tone="muted">{current.romaji} · {current.ko}</Badge>
+          <Button type="button" size="sm" variant="outline" onClick={() => setGuideKey((key) => key + 1)}>{current.strokes?.length ? '▶ 획순 보기' : '▶ 윤곽 보기'}</Button>
         </div>
-        {current.tip && (
-          <div className="mt-4 flex items-start gap-2 rounded-button bg-background px-3 py-2.5 text-sm text-muted">
-            <span aria-hidden>⚓</span>
-            <span className="font-medium">{current.tip}</span>
+        <div className="mt-4 flex justify-center">
+          <WordAudioButtons word={audioWord} compact />
+        </div>
+        {current.tip && <p className="mt-4 rounded-button bg-surface p-3 text-sm text-muted">💡 {current.tip}</p>}
+      </div>
+
+      <div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-bold text-ink">직접 써보기</p>
+            <p className="text-xs text-muted">현재 {strokeCount}획 그림</p>
           </div>
-        )}
+          <div className="flex gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={reset}>지우기</Button>
+            <Button type="button" size="sm" onClick={scoreDrawing}>채점하기</Button>
+          </div>
+        </div>
+        <WritingCanvas
+          canvasRef={canvasRef}
+          kana={current.kana}
+          strokes={current.strokes}
+          className="max-w-sm"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+        />
       </div>
 
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <p className="text-sm font-bold text-ink">직접 써보기</p>
-          <button
-            onClick={clear}
-            className="rounded-button border border-border bg-surface px-3 py-1 text-xs font-semibold text-muted transition hover:border-danger hover:text-danger"
-          >
-            지우기
-          </button>
+      {score && (
+        <div className="rounded-card border border-accent/30 bg-accent/5 p-4" role="status">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-muted">필기 점수</p>
+              <p className="text-3xl font-bold text-accent">{score.total}점</p>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-ink">{score.feedback}</p>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {[
+              { label: '글자 포함도', value: score.coverage },
+              { label: '위치 정확도', value: score.precision },
+              { label: '획 수 일치도', value: score.strokeScore },
+            ].map((item) => (
+              <div key={item.label} className="rounded-button bg-surface p-3">
+                <div className="flex justify-between text-xs font-semibold text-muted"><span>{item.label}</span><span>{item.value}점</span></div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-badge bg-black/10"><div className="h-full rounded-badge bg-accent" style={{ width: `${item.value}%` }} /></div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="relative h-44 w-full overflow-hidden rounded-card border border-dashed border-border bg-surface sm:h-56">
-          <span className="font-jp pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[100px] font-bold text-ink/10 sm:text-[130px]">
-            {current.kana}
-          </span>
-          <canvas
-            ref={canvasRef}
-            width={600}
-            height={300}
-            className="absolute inset-0 h-full w-full touch-none"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerCancel}
-          />
-        </div>
-      </div>
+      )}
     </section>
   );
 }

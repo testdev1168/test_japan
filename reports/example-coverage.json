@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "totalWords": 453,
+  "totalExamples": 453,
+  "reviewedExamples": 88,
+  "draftExamples": 365,
+  "clozeQuestions": 453,
+  "note": "구조·대상어·빈칸 생성·문자 자동 검사이며 번역 품질이나 원어민 검수를 의미하지 않습니다.",
+  "findings": []
+}

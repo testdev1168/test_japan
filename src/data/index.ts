@@ -1,5 +1,5 @@
-// N5 단어 데이터 — words.txt에서 자동 생성됨
-import type { Category, Word } from '@/types';
+import type { Category, Word, WordSeed } from '../types/index.ts';
+import { enrichWords } from './word-meta.ts';
 
 export const QUIZ_STUDY_SIZE = 30;
 
@@ -17,7 +17,7 @@ export const CATEGORIES: Category[] = [
   '기타',
 ];
 
-export const ALL_WORDS: Word[] = [
+const BASE_WORDS: WordSeed[] = [
   { id: 'w-ramen', japanese: 'ラーメン', reading: '라멘', meaning: '라면', romaji: 'ramen', category: '음식', emoji: '🍜', memorized: true },
   { id: 'w-biiru', japanese: 'ビール', reading: '비루', meaning: '맥주', romaji: 'biiru', category: '음식', emoji: '🍺', memorized: false },
   { id: 'w-omizu', japanese: 'お水', reading: '오미즈', meaning: '물', romaji: 'omizu', category: '음식', emoji: '💧', memorized: false },
@@ -123,7 +123,7 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-chotto', japanese: 'ちょっと', reading: '촛토', meaning: '잠깐, 조금', romaji: 'chotto', category: '숫자·수량', emoji: '👌', memorized: false },
   { id: 'w-zenbu-de', japanese: '全部で', reading: '젠부데', meaning: '모두 합해서', romaji: 'zenbu de', category: '숫자·수량', emoji: '🧮', memorized: false },
   { id: 'w-kinou', japanese: '昨日', reading: '키노', meaning: '어제', romaji: 'kinou', category: '날짜·시간', emoji: '⬅️', memorized: false },
-  { id: 'w-asatte', japanese: '明後日', reading: '앗테', meaning: '모레', romaji: 'asatte', category: '날짜·시간', emoji: '🌤️', memorized: false },
+  { id: 'w-asatte', japanese: '明後日', reading: '아삿테', meaning: '모레', romaji: 'asatte', category: '날짜·시간', emoji: '🌤️', memorized: false },
   { id: 'w-ima', japanese: '今', reading: '이마', meaning: '지금', romaji: 'ima', category: '날짜·시간', emoji: '⏰', memorized: false },
   { id: 'w-kesa', japanese: '今朝', reading: '케사', meaning: '오늘 아침', romaji: 'kesa', category: '날짜·시간', emoji: '🌅', memorized: false },
   { id: 'w-konban', japanese: '今晩', reading: '콘반', meaning: '오늘 밤', romaji: 'konban', category: '날짜·시간', emoji: '🌃', memorized: false },
@@ -139,7 +139,7 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-hiru', japanese: '昼', reading: '히루', meaning: '낮, 점심', romaji: 'hiru', category: '날짜·시간', emoji: '☀️', memorized: false },
   { id: 'w-yuugata', japanese: '夕方', reading: '유가타', meaning: '저녁', romaji: 'yuugata', category: '날짜·시간', emoji: '🌇', memorized: false },
   { id: 'w-yoru', japanese: '夜', reading: '요루', meaning: '밤', romaji: 'yoru', category: '날짜·시간', emoji: '🌙', memorized: false },
-  { id: 'w-gogen', japanese: '午前', reading: '고젠', meaning: '오전', romaji: 'gogen', category: '날짜·시간', emoji: '🕐', memorized: false },
+  { id: 'w-gogen', japanese: '午前', reading: '고젠', meaning: '오전', romaji: 'gozen', category: '날짜·시간', emoji: '🕐', memorized: false },
   { id: 'w-gogo', japanese: '午後', reading: '고고', meaning: '오후', romaji: 'gogo', category: '날짜·시간', emoji: '🕐', memorized: false },
   { id: 'w-fun', japanese: '分', reading: '훈', meaning: '분', romaji: 'fun', category: '날짜·시간', emoji: '⏱️', memorized: false },
   { id: 'w-ji', japanese: '時', reading: '지', meaning: '시', romaji: 'ji', category: '날짜·시간', emoji: '🕐', memorized: false },
@@ -325,7 +325,7 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-kouban', japanese: '交番', reading: '코반', meaning: '파출소', romaji: 'kouban', category: '일상·사물', emoji: '🚔', memorized: false },
   { id: 'w-toshokan', japanese: '図書館', reading: '토쇼칸', meaning: '도서관', romaji: 'toshokan', category: '일상·사물', emoji: '📚', memorized: false },
   { id: 'w-bijutsukan', japanese: '美術館', reading: '비쥬츠칸', meaning: '미술관', romaji: 'bijutsukan', category: '일상·사물', emoji: '🖼️', memorized: false },
-  { id: 'w-eikan', japanese: '映画館', reading: '에이칸', meaning: '영화관', romaji: 'eikan', category: '일상·사물', emoji: '🎬', memorized: false },
+  { id: 'w-eikan', japanese: '映画館', reading: '에이가칸', meaning: '영화관', romaji: 'eigakan', category: '일상·사물', emoji: '🎬', memorized: false },
   { id: 'w-doubutsuen', japanese: '動物園', reading: '도부츠엔', meaning: '동물원', romaji: 'doubutsuen', category: '일상·사물', emoji: '🦁', memorized: false },
   { id: 'w-yuuenchi', japanese: '遊園地', reading: '유엔치', meaning: '놀이공원', romaji: 'yuuenchi', category: '일상·사물', emoji: '🎡', memorized: false },
   { id: 'w-onsen', japanese: '温泉', reading: '온센', meaning: '온천', romaji: 'onsen', category: '일상·사물', emoji: '♨️', memorized: false },
@@ -338,9 +338,9 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-pasokon', japanese: 'パソコン', reading: '파소콘', meaning: 'PC', romaji: 'pasokon', category: '일상·사물', emoji: '💻', memorized: false },
   { id: 'w-terebi', japanese: 'テレビ', reading: '테레비', meaning: 'TV', romaji: 'terebi', category: '일상·사물', emoji: '📺', memorized: false },
   { id: 'w-reizouko', japanese: '冷蔵庫', reading: '레이조코', meaning: '냉장고', romaji: 'reizouko', category: '일상·사물', emoji: '🧊', memorized: false },
-  { id: 'w-eakon', japanese: 'エアコン', reading: '에акон', meaning: '에어컨', romaji: 'eakon', category: '일상·사물', emoji: '❄️', memorized: false },
+  { id: 'w-eakon', japanese: 'エアコン', reading: '에어컨', meaning: '에어컨', romaji: 'eakon', category: '일상·사물', emoji: '❄️', memorized: false },
   { id: 'w-beddo', japanese: 'ベッド', reading: '베드', meaning: '침대', romaji: 'beddo', category: '일상·사물', emoji: '🛏️', memorized: false },
-  { id: 'w-teeburu', japanese: 'テーブル', reading: '테ブル', meaning: '테이블', romaji: 'teeburu', category: '일상·사물', emoji: '🍽️', memorized: false },
+  { id: 'w-teeburu', japanese: 'テーブル', reading: '테이부루', meaning: '테이블', romaji: 'teeburu', category: '일상·사물', emoji: '🍽️', memorized: false },
   { id: 'w-doa', japanese: 'ドア', reading: '도아', meaning: '문', romaji: 'doa', category: '일상·사물', emoji: '🚪', memorized: false },
   { id: 'w-kaidan', japanese: '階段', reading: '카이단', meaning: '계단', romaji: 'kaidan', category: '일상·사물', emoji: '🪜', memorized: false },
   { id: 'w-erebeetaa', japanese: 'エレベーター', reading: '에레베타', meaning: '엘리베이터', romaji: 'erebeetaa', category: '일상·사물', emoji: '🛗', memorized: false },
@@ -408,7 +408,7 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-hoteru', japanese: 'ホテル', reading: '호테루', meaning: '호텔', romaji: 'hoteru', category: '장소·여행', emoji: '🏨', memorized: false },
   { id: 'w-ryokan', japanese: '旅館', reading: '료칸', meaning: '여관', romaji: 'ryokan', category: '장소·여행', emoji: '🏯', memorized: false },
   { id: 'w-keisatsu', japanese: '警察', reading: '케이사츠', meaning: '경찰', romaji: 'keisatsu', category: '장소·여행', emoji: '👮', memorized: false },
-  { id: 'w-shoubousho', japanese: '消防署', reading: '쇼보ショ', meaning: '소방서', romaji: 'shoubousho', category: '장소·여행', emoji: '🚒', memorized: false },
+  { id: 'w-shoubousho', japanese: '消防署', reading: '쇼보쇼', meaning: '소방서', romaji: 'shoubousho', category: '장소·여행', emoji: '🚒', memorized: false },
   { id: 'w-dansei', japanese: '男性', reading: '단세이', meaning: '남성', romaji: 'dansei', category: '기타', emoji: '🚹', memorized: false },
   { id: 'w-josei', japanese: '女性', reading: '조세이', meaning: '여성', romaji: 'josei', category: '기타', emoji: '🚺', memorized: false },
   { id: 'w-kodomo', japanese: '子供', reading: '코도모', meaning: '아이', romaji: 'kodomo', category: '기타', emoji: '👶', memorized: false },
@@ -417,7 +417,7 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-isha', japanese: '医者', reading: '이샤', meaning: '의사', romaji: 'isha', category: '기타', emoji: '🧑‍⚕️', memorized: false },
   { id: 'w-kangoshi', japanese: '看護師', reading: '칸고시', meaning: '간호사', romaji: 'kangoshi', category: '기타', emoji: '👩‍⚕️', memorized: false },
   { id: 'w-keisatsukan', japanese: '警察官', reading: '케이사츠칸', meaning: '경찰관', romaji: 'keisatsukan', category: '기타', emoji: '👮', memorized: false },
-  { id: 'w-tenin', japanese: '店員', reading: '테닌', meaning: '점원', romaji: 'tenin', category: '기타', emoji: '🧑‍💼', memorized: false },
+  { id: 'w-tenin', japanese: '店員', reading: '텐인', meaning: '점원', romaji: 'ten\'in', category: '기타', emoji: '🧑‍💼', memorized: false },
   { id: 'w-untenshu', japanese: '運転手', reading: '운텐슈', meaning: '운전사', romaji: 'untenshu', category: '기타', emoji: '🚕', memorized: false },
   { id: 'w-kashu', japanese: '歌手', reading: '카슈', meaning: '가수', romaji: 'kashu', category: '기타', emoji: '🎤', memorized: false },
   { id: 'w-ryourinin', japanese: '料理人', reading: '료리닌', meaning: '요리사', romaji: 'ryourinin', category: '기타', emoji: '👨‍🍳', memorized: false },
@@ -473,19 +473,25 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-yoko', japanese: '横', reading: '요코', meaning: '옆, 가로', romaji: 'yoko', category: '기타', emoji: '↔️', memorized: false },
 ];
 
+export const ALL_WORDS: Word[] = enrichWords(BASE_WORDS);
+
 export function getWordById(id: string): Word | undefined {
-  return ALL_WORDS.find((w) => w.id === id);
+  return ALL_WORDS.find((word) => word.id === id);
 }
 
 export function randomWords(count: number): Word[] {
-  const shuffled = [...ALL_WORDS].sort(() => Math.random() - 0.5);
+  const shuffled = [...ALL_WORDS];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+  }
   return shuffled.slice(0, Math.min(count, shuffled.length));
 }
 
 export function wordsByCategory(category: Category): Word[] {
-  return ALL_WORDS.filter((w) => w.category === category);
+  return ALL_WORDS.filter((word) => word.category === category);
 }
 
 export function categoryStats(): Array<{ total: number }> {
-  return CATEGORIES.map((c) => ({ total: wordsByCategory(c).length }));
+  return CATEGORIES.map((category) => ({ total: wordsByCategory(category).length }));
 }

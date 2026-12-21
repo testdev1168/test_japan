@@ -1,6 +1,5 @@
-// 공통 타입 정의 — 모든 데이터/컴포넌트/훅은 이 타입을 사용한다.
+// 단어 학습 앱의 공통 도메인 타입을 정의하는 모듈
 
-/** 11개 카테고리 (순서 = 로드맵 클리어 순서) */
 export type Category =
   | '인사·표현'
   | '숫자·수량'
@@ -14,60 +13,171 @@ export type Category =
   | '장소·여행'
   | '기타';
 
-/** 단어 — src/data/words.json 한 항목에 대응 */
+export type PartOfSpeech =
+  | 'noun'
+  | 'verb'
+  | 'i-adjective'
+  | 'na-adjective'
+  | 'adverb'
+  | 'expression'
+  | 'numeral';
+
+export type ContentStatus = 'basic' | 'enriched';
+
+export type ExampleReviewStatus = 'ai_reviewed' | 'ai_draft';
+
+export interface WordExample {
+  japanese: string;
+  korean: string;
+  clozeJapanese?: string;
+  conjugationHint?: string;
+  reviewStatus?: ExampleReviewStatus;
+}
+
 export interface Word {
-  id: string; // kebab-case (예: w-ramen)
-  japanese: string; // 일본어 표기
-  reading: string; // 한글 읽기
-  meaning: string; // 뜻
-  romaji: string; // 로마자 발음
+  id: string;
+  japanese: string;
+  reading: string;
+  meaning: string;
+  romaji: string;
   category: Category;
   emoji: string;
-  memorized: boolean; // 원본 데이터 기준 외움 여부
+  memorized: boolean;
+  kanaReading: string;
+  partOfSpeech: PartOfSpeech;
+  examples: WordExample[];
+  relatedWordIds: string[];
+  contentStatus: ContentStatus;
+  audioUrl?: string;
+  pitchAccent?: string;
 }
 
-/** 일일 퀘스트 */
-export interface Quest {
-  id: string;
-  title: string;
-  description: string;
-  target: number; // 목표 수치
-  unit: QuestUnit;
-  rewardXp: number;
-  icon: string;
-}
+export type WordSeed = Omit<
+  Word,
+  'kanaReading' | 'partOfSpeech' | 'examples' | 'relatedWordIds' | 'contentStatus' | 'audioUrl' | 'pitchAccent'
+> &
+  Partial<Pick<Word, 'kanaReading' | 'partOfSpeech' | 'examples' | 'relatedWordIds' | 'contentStatus' | 'audioUrl' | 'pitchAccent'>>;
 
-export type QuestUnit = 'words' | 'reviews' | 'streak';
-
-/** 하루 활동 기록 */
 export interface DailyActivity {
-  memorized: number; // 오늘 암기한 단어 수
-  quizCount: number; // 오늘 푼 퀴즈 문제 수
-  quizCorrect: number; // 오늘 퀴즈 정답 수
-  kanaPractice: number; // 오늘 가나 연습 횟수
+  memorized: number;
+  quizCount: number;
+  quizCorrect: number;
+  kanaPractice: number;
+  reviews: number;
+  newWords: number;
+  kanaScoreTotal: number;
+  kanaScoreCount: number;
 }
 
-/** 사용자 진도 (localStorage 저장) */
+export type MasteryStage = 'new' | 'learning' | 'review' | 'familiar' | 'mastered';
+
+export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
+
+export interface WordProgress {
+  wordId: string;
+  stage: MasteryStage;
+  easeFactor: number;
+  intervalDays: number;
+  dueDate: string;
+  repetitions: number;
+  lapses: number;
+  correctCount: number;
+  incorrectCount: number;
+  lastReviewedAt: string | null;
+  lastResult: 'correct' | 'incorrect' | null;
+}
+
+export type LearningGoal = 'jlpt' | 'travel' | 'daily' | 'foundation';
+
+export type LearningLevel = 'beginner' | 'elementary' | 'n5';
+
+export interface UserSettings {
+  onboarded: boolean;
+  goal: LearningGoal;
+  level: LearningLevel;
+  dailyMinutes: number;
+  showKoreanReading: boolean;
+}
+
 export interface UserProgress {
   xp: number;
-  streak: number; // 연속 학습일
-  lastStudyDate: string | null; // YYYY-MM-DD
-  memorizedWordIds: string[]; // 암기 완료
-  favoriteWordIds: string[]; // 즐겨찾기
+  streak: number;
+  lastStudyDate: string | null;
+  memorizedWordIds: string[];
+  favoriteWordIds: string[];
+  // 이전 버전의 저장 데이터를 읽기 위해 유지하는 필드
   completedQuestIds: string[];
-  quizBestScore: number; // 퀴즈 최고 정답 수
-  dailyActivity: Record<string, DailyActivity>; // 날짜(YYYY-MM-DD)별 활동
+  completedLessonIds: string[];
+  quizBestScore: number;
+  dailyActivity: Record<string, DailyActivity>;
+  wordProgress: Record<string, WordProgress>;
+  settings: UserSettings;
 }
 
-/** 4지선다 퀴즈 진행 상태 */
-export interface QuizState {
-  wordIds: string[]; // 이번 출제 단어 id 목록 (배열 순서 = 출제 순서)
-  currentIndex: number; // 현재 문제 번호
-  options: Word[]; // 현재 문제의 4지선다 (정답 + 오답 단어)
-  maxHearts: number; // 최대 하트 (출제 수에 비례)
-  hearts: number; // 남은 하트
-  correctCount: number;
-  selectedOption: string | null; // 방금 선택한 보기
-  feedback: 'correct' | 'wrong' | null;
-  gameOver: boolean;
+export interface CurriculumLesson {
+  id: string;
+  category: Category;
+  index: number;
+  title: string;
+  wordIds: string[];
+}
+
+export interface CurriculumUnit {
+  category: Category;
+  title: string;
+  description: string;
+  lessons: CurriculumLesson[];
+}
+
+export interface DailyPlan {
+  lesson: CurriculumLesson | null;
+  newWords: Word[];
+  reviewWords: Word[];
+  words: Word[];
+  capacity: number;
+  newLimit: number;
+}
+
+export type PracticeMode =
+  | 'study'
+  | 'daily'
+  | 'multiple-choice'
+  | 'reverse'
+  | 'listening'
+  | 'typing'
+  | 'cloze'
+  | 'mistakes'
+  | 'weekly';
+
+export type QuestionKind = 'multiple-choice' | 'reverse' | 'listening' | 'typing' | 'cloze';
+
+export interface PracticeQuestion {
+  id: string;
+  wordId: string;
+  kind: QuestionKind;
+  prompt: string;
+  instruction: string;
+  options: string[];
+  answer: string;
+  acceptedAnswers: string[];
+  explanation: string;
+  example?: WordExample;
+  isRetry?: boolean;
+}
+
+export interface PracticeResult {
+  questionId: string;
+  wordId: string;
+  kind: QuestionKind;
+  correct: boolean;
+}
+
+export interface KanaScore {
+  total: number;
+  coverage: number;
+  precision: number;
+  strokeScore: number;
+  strokeCount: number;
+  expectedStrokeCount: number;
+  feedback: string;
 }
