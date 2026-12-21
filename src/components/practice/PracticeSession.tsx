@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
-import type { PracticeQuestion, PracticeResult } from '@/types';
+import type { PracticeQuestion, PracticeResult, ReviewRating, UserProgress } from '@/types';
 import { getWordById } from '@/data';
 import { getQuestionKindLabel, isAcceptedAnswer } from '@/utils/practice';
 import { speakJapanese, stopJapanese } from '@/utils/tts';
+import { usePracticeKeyboard } from '@/hooks/usePracticeKeyboard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { WordAudioButtons } from '@/components/words/WordAudioButtons';
+import { SrsRatingBar } from './SrsRatingBar';
 
 interface PracticeSessionProps {
   title: string;
   questions: PracticeQuestion[];
-  onAnswer: (wordId: string, correct: boolean) => void;
+  progress: UserProgress;
+  onAnswer: (wordId: string, correct: boolean, rating: ReviewRating) => void;
   onExit: () => void;
   onRestart: () => void;
   onComplete: (results: PracticeResult[]) => void;
@@ -20,6 +23,7 @@ interface PracticeSessionProps {
 export function PracticeSession({
   title,
   questions,
+  progress,
   onAnswer,
   onExit,
   onRestart,
@@ -35,29 +39,8 @@ export function PracticeSession({
   const current = queue[index];
   const currentWord = current ? getWordById(current.wordId) : undefined;
 
-  useEffect(() => {
-    if (current?.kind === 'listening' && currentWord) {
-      speakJapanese(currentWord.kanaReading || currentWord.japanese, 0.9);
-    }
-    return () => stopJapanese();
-  }, [current?.id, current?.kind, currentWord]);
-
-  if (!current || !currentWord) {
-    return (
-      <Card className="p-8 text-center">
-        <p className="text-muted">출제할 수 있는 문제가 없어요.</p>
-        <Button type="button" className="mt-4" onClick={onExit}>학습 홈으로</Button>
-      </Card>
-    );
-  }
-
-  const checkAnswer = () => {
-    if (feedback !== null) return;
-    if (current.kind === 'typing' && !input.trim()) return;
-    if (current.kind !== 'typing' && !selected) return;
-    const correct = current.kind === 'typing'
-      ? isAcceptedAnswer(input, currentWord)
-      : selected === current.answer;
+  function recordAnswer(correct: boolean) {
+    if (!current || feedback !== null) return;
     setFeedback(correct);
     setResults((currentResults) => [...currentResults, {
       questionId: current.id,
@@ -65,14 +48,28 @@ export function PracticeSession({
       kind: current.kind,
       correct,
     }]);
-    onAnswer(current.wordId, correct);
     if (!correct && !current.isRetry) {
       setQueue((currentQueue) => [...currentQueue, { ...current, id: `${current.id}-retry`, isRetry: true }]);
     }
-  };
+  }
 
-  const next = () => {
-    if (feedback === null) return;
+  function checkAnswer() {
+    if (!current || !currentWord || feedback !== null) return;
+    if (current.kind === 'typing' && !input.trim()) return;
+    if (current.kind !== 'typing' && !selected) return;
+    const correct = current.kind === 'typing'
+      ? isAcceptedAnswer(input, currentWord)
+      : selected === current.answer;
+    recordAnswer(correct);
+  }
+
+  function revealAnswer() {
+    if (!current || feedback !== null) return;
+    recordAnswer(false);
+  }
+
+  function next() {
+    if (feedback === null || !current) return;
     if (index + 1 >= queue.length) {
       setFinished(true);
       onComplete(results);
@@ -82,7 +79,45 @@ export function PracticeSession({
     setSelected(null);
     setInput('');
     setFeedback(null);
-  };
+  }
+
+  function rate(rating: ReviewRating) {
+    if (!current || !currentWord || feedback === null) return;
+    onAnswer(current.wordId, feedback, rating);
+    next();
+  }
+
+  function handleSpace() {
+    if (!current || !currentWord || finished) return;
+    if (current.kind === 'listening' || feedback !== null) {
+      speakJapanese(currentWord.kanaReading || currentWord.japanese, 0.9);
+      return;
+    }
+    revealAnswer();
+  }
+
+  useEffect(() => {
+    if (current?.kind === 'listening' && currentWord) {
+      speakJapanese(currentWord.kanaReading || currentWord.japanese, 0.9);
+    }
+    return () => stopJapanese();
+  }, [current?.id, current?.kind, currentWord]);
+
+  usePracticeKeyboard({
+    enabled: !finished && !!current && !!currentWord,
+    canRate: feedback !== null && !finished,
+    onSpace: handleSpace,
+    onRate: rate,
+  });
+
+  if (!current || !currentWord) {
+    return (
+      <Card className="p-8 text-center">
+        <p className="text-muted">출제할 수 있는 문제가 없어요.</p>
+        <Button type="button" className="mt-4" onClick={onExit}>학습 홈으로</Button>
+      </Card>
+    );
+  }
 
   if (finished) {
     const correctCount = results.filter((result) => result.correct).length;
@@ -114,7 +149,7 @@ export function PracticeSession({
     );
   }
 
-  const progress = queue.length > 0 ? Math.round((results.length / queue.length) * 100) : 0;
+  const completionPercent = queue.length > 0 ? Math.round((results.length / queue.length) * 100) : 0;
   const canCheck = current.kind === 'typing' ? !!input.trim() : !!selected;
   const correctAnswer = current.kind === 'typing'
     ? `${currentWord.kanaReading} (${currentWord.romaji})`
@@ -135,7 +170,7 @@ export function PracticeSession({
           <span>{results.length}문제 완료</span>
         </div>
         <div className="h-2 overflow-hidden rounded-badge bg-black/10">
-          <div className="h-full rounded-badge bg-accent transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-badge bg-accent transition-all" style={{ width: `${completionPercent}%` }} />
         </div>
       </div>
 
@@ -194,7 +229,10 @@ export function PracticeSession({
         )}
 
         {feedback === null ? (
-          <Button type="button" className="mt-6 min-h-12 w-full" disabled={!canCheck} onClick={checkAnswer}>정답 확인</Button>
+          <div className="mt-6">
+            <Button type="button" className="min-h-12 w-full" disabled={!canCheck} onClick={checkAnswer}>정답 확인</Button>
+            <p className="mt-2 text-center text-xs text-muted">Space: {current.kind === 'listening' ? '발음 다시 듣기' : '정답 보기'}</p>
+          </div>
         ) : (
           <div className={`mt-6 rounded-card border p-4 ${feedback ? 'border-success/40 bg-success/10' : 'border-danger/40 bg-danger/10'}`}>
             <p className={`font-bold ${feedback ? 'text-success' : 'text-danger'}`}>
@@ -203,9 +241,8 @@ export function PracticeSession({
             <p className="mt-2 text-sm font-semibold text-ink">정답: {correctAnswer}</p>
             <p className="mt-1 text-sm text-muted">{current.explanation}</p>
             {current.example && <p className="mt-2 text-sm text-muted">{current.example.japanese} — {current.example.korean}</p>}
-            <Button type="button" className="mt-4 min-h-11 w-full" onClick={next}>
-              {index + 1 >= queue.length ? '결과 보기' : '다음 문제 →'}
-            </Button>
+            <SrsRatingBar progress={progress.wordProgress[current.wordId]} onRate={rate} className="mt-4" />
+            <p className="mt-2 text-center text-xs text-muted">1~4 키로 평가하고 다음 문제로 이동해요 · Space: 발음 듣기</p>
           </div>
         )}
       </Card>

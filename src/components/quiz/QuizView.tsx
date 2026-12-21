@@ -10,7 +10,7 @@ import type {
   Word,
 } from '@/types';
 import { ALL_WORDS, randomWords } from '@/data';
-import { getLessonWords, isLessonComplete } from '@/data/curriculum';
+import { getLessonWords } from '@/data/curriculum';
 import { createPracticeQuestions, shuffle } from '@/utils/practice';
 import { getDueWords } from '@/utils/srs';
 import { Badge } from '@/components/ui/Badge';
@@ -25,7 +25,7 @@ interface QuizViewProps {
   activeLesson: CurriculumLesson | null;
   studyWords: Word[];
   onReroll: () => void;
-  onReviewWord: (wordId: string, rating: ReviewRating) => void;
+  onReviewWord: (wordId: string, rating: ReviewRating, lesson?: CurriculumLesson) => UserProgress;
   onCompleteLesson: (lessonId: string) => void;
   onSaveQuizScore: (correctCount: number) => void;
   startRequest: number;
@@ -38,7 +38,7 @@ interface ActiveSession {
   mode: PracticeMode;
   title: string;
   questions: PracticeQuestion[];
-  lessonId?: string;
+  lesson?: CurriculumLesson;
 }
 
 const MODE_DETAILS: Array<{ mode: PracticeMode; icon: string; title: string; description: string }> = [
@@ -118,7 +118,7 @@ export function QuizView({
       mode,
       title: MODE_DETAILS.find((detail) => detail.mode === mode)?.title ?? '오늘의 학습',
       questions,
-      lessonId: mode === 'daily' ? lesson?.id : undefined,
+      lesson: mode === 'daily' ? lesson ?? undefined : undefined,
     });
   };
 
@@ -134,9 +134,6 @@ export function QuizView({
     if (!session) return;
     const correctCount = results.filter((result) => result.correct).length;
     onSaveQuizScore(correctCount);
-    if (session.mode === 'daily' && session.lessonId && lesson && isLessonComplete(lesson, progress)) {
-      onCompleteLesson(session.lessonId);
-    }
   };
 
   if (session) {
@@ -145,7 +142,13 @@ export function QuizView({
         key={session.key}
         title={session.title}
         questions={session.questions}
-        onAnswer={(wordId, correct) => onReviewWord(wordId, correct ? 'good' : 'again')}
+        progress={progress}
+        onAnswer={(wordId, _correct, rating) => {
+          const next = onReviewWord(wordId, rating, session.lesson);
+          if (session.lesson && next.completedLessonIds.includes(session.lesson.id) && !progress.completedLessonIds.includes(session.lesson.id)) {
+            onCompleteLesson(session.lesson.id);
+          }
+        }}
         onExit={() => setSession(null)}
         onRestart={() => {
           sessionKey.current += 1;

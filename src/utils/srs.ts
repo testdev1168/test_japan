@@ -76,6 +76,20 @@ export function gradeReview(
   };
 }
 
+export function formatReviewInterval(intervalDays: number): string {
+  if (intervalDays <= 0) return '오늘';
+  return `${Math.max(1, Math.round(intervalDays))}일`;
+}
+
+export function getReviewIntervalLabel(
+  progress: WordProgress | undefined,
+  rating: ReviewRating,
+  today = todayKey(),
+): string {
+  const current = progress ?? createWordProgress('preview', today);
+  return formatReviewInterval(gradeReview(current, rating, today).intervalDays);
+}
+
 export function isWordDue(progress: WordProgress | undefined, today = todayKey()): boolean {
   return !!progress && progress.lastReviewedAt !== null && isDateKeyDue(progress.dueDate, today);
 }

@@ -10,6 +10,8 @@
   --color-accent: #2563eb;       /* 비비드 스카이 (액션) */
   --color-success: #10b981;      /* 에메랄드 (암기완료) */
   --color-danger: #ef4444;       /* 코랄 레드 (하트/경고) */
+  --color-warning: #d99a2b;      /* 어려움 평가 */
+  --color-lavender: #7c83fd;     /* 쉬움 평가 */
   --color-ink: #1e293b;          /* 본문 텍스트 */
   --color-muted: #64748b;        /* 보조 텍스트 */
 

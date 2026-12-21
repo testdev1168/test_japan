@@ -21,6 +21,7 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
   const {
     canvasRef,
     strokeCount,
+    pointerType,
     clear,
     onPointerDown: startDrawing,
     onPointerMove,
@@ -64,7 +65,7 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
   const scoreDrawing = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const result = evaluateKanaDrawing(canvas, current.kana, current.strokeCount, strokeCount);
+    const result = evaluateKanaDrawing(canvas, current.kana, current.strokeCount, strokeCount, pointerType);
     setScore(result);
     if (strokeCount > 0) onRecordPractice(result.total);
   };
@@ -104,14 +105,16 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
       </div>
 
       <div className="mx-auto w-full max-w-md rounded-card bg-background p-4">
-        <div className="relative mx-auto h-52 w-52 sm:h-64 sm:w-64">
-          <span className="font-jp pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[110px] font-bold leading-none text-ink/10 sm:text-[130px]">{current.kana}</span>
+        <div className="relative mx-auto h-52 w-52 overflow-hidden rounded-card border border-border bg-surface sm:h-64 sm:w-64">
+          <span className="pointer-events-none absolute left-1/2 top-0 h-full w-px bg-border" />
+          <span className="pointer-events-none absolute left-0 top-1/2 h-px w-full bg-border" />
+          <span className="pointer-events-none absolute inset-3 border border-dashed border-border" />
           <StrokeOverlay key={guideKey} kana={current.kana} strokes={current.strokes} animate={guideKey > 0} />
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <Badge tone="accent">권장 {current.strokeCount}획</Badge>
           <Badge tone="muted">{current.romaji} · {current.ko}</Badge>
-          <Button type="button" size="sm" variant="outline" onClick={() => setGuideKey((key) => key + 1)}>▶ 가이드 재생</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => setGuideKey((key) => key + 1)}>{current.strokes?.length ? '▶ 획순 보기' : '▶ 윤곽 보기'}</Button>
         </div>
         <div className="mt-4 flex justify-center">
           <WordAudioButtons word={audioWord} compact />
@@ -130,12 +133,15 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
             <Button type="button" size="sm" onClick={scoreDrawing}>채점하기</Button>
           </div>
         </div>
-        <div className="relative h-52 w-full overflow-hidden rounded-card border border-dashed border-border bg-surface sm:h-64">
-          <span className="font-jp pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[110px] font-bold leading-none text-ink/10 sm:text-[130px]">{current.kana}</span>
+        <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-card border border-border bg-surface">
+          <span className="pointer-events-none absolute left-1/2 top-0 h-full w-px bg-border" />
+          <span className="pointer-events-none absolute left-0 top-1/2 h-px w-full bg-border" />
+          <span className="pointer-events-none absolute inset-3 border border-dashed border-border" />
+          <StrokeOverlay kana={current.kana} strokes={current.strokes} />
           <canvas
             ref={canvasRef}
             width={600}
-            height={300}
+            height={600}
             className="absolute inset-0 h-full w-full touch-none"
             onPointerDown={handlePointerDown}
             onPointerMove={onPointerMove}

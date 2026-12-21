@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addDaysToKey, daysBetweenKeys } from '../src/utils/date.ts';
-import { createWordProgress, getDueWords, gradeReview } from '../src/utils/srs.ts';
+import { createWordProgress, getDueWords, getReviewIntervalLabel, gradeReview } from '../src/utils/srs.ts';
 import { makeWord } from './helpers.ts';
 
 test('good 리뷰는 복습 간격을 점진적으로 늘린다', () => {
@@ -40,6 +40,16 @@ test('easy와 hard 리뷰는 난이도에 따라 다른 간격을 만든다', ()
   assert.equal(hard.intervalDays, 1);
   assert.ok(easy.easeFactor > initial.easeFactor);
   assert.ok(hard.easeFactor < initial.easeFactor);
+});
+
+test('SRS 버튼의 간격 문구는 하드코딩 대신 실제 리뷰 계산을 사용한다', () => {
+  const initial = createWordProgress('w-1', '2026-03-01');
+  assert.equal(getReviewIntervalLabel(initial, 'again', '2026-03-01'), '오늘');
+  assert.equal(getReviewIntervalLabel(initial, 'hard', '2026-03-01'), '1일');
+  assert.equal(getReviewIntervalLabel(initial, 'good', '2026-03-01'), '1일');
+  assert.equal(getReviewIntervalLabel(initial, 'easy', '2026-03-01'), '2일');
+  const second = gradeReview(initial, 'good', '2026-03-01');
+  assert.equal(getReviewIntervalLabel(second, 'good', '2026-03-02'), '3일');
 });
 
 test('복습 대상은 기한순과 오답 많은 순으로 정렬한다', () => {

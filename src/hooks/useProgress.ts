@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type {
+  CurriculumLesson,
   DailyActivity,
   ReviewRating,
   UserProgress,
@@ -7,6 +8,7 @@ import type {
 } from '@/types';
 import { daysBetweenKeys, todayKey } from '@/utils/date';
 import { createWordProgress, gradeReview } from '@/utils/srs';
+import { completeLessonIfNeeded } from '@/utils/progress';
 import {
   createDefaultProgress,
   emptyDailyActivity,
@@ -57,13 +59,14 @@ function updateActivity(
 
 export function useProgress() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const progressRef = useRef(progress);
 
   const update = useCallback((fn: (current: UserProgress) => UserProgress) => {
-    setProgress((current) => {
-      const next = fn(current);
-      saveProgress(next);
-      return next;
-    });
+    const next = fn(progressRef.current);
+    progressRef.current = next;
+    saveProgress(next);
+    setProgress(next);
+    return next;
   }, []);
 
   const addXp = useCallback((amount: number) => {
@@ -117,8 +120,8 @@ export function useProgress() {
     });
   }, [update]);
 
-  const reviewWord = useCallback((wordId: string, rating: ReviewRating) => {
-    update((current) => {
+  const reviewWord = useCallback((wordId: string, rating: ReviewRating, lesson?: CurriculumLesson) => {
+    return update((current) => {
       const today = todayKey();
       const previous = current.wordProgress[wordId] ?? createWordProgress(wordId, today);
       const isNew = previous.lastReviewedAt === null;
@@ -127,7 +130,7 @@ export function useProgress() {
       const memorizedWordIds = new Set(current.memorizedWordIds);
       if (next.stage === 'familiar' || next.stage === 'mastered') memorizedWordIds.add(wordId);
       else memorizedWordIds.delete(wordId);
-      return {
+      const nextProgress: UserProgress = {
         ...current,
         wordProgress: { ...current.wordProgress, [wordId]: next },
         memorizedWordIds: [...memorizedWordIds],
@@ -139,6 +142,7 @@ export function useProgress() {
         }),
         ...studyState(current, today, correct ? 10 : -2),
       };
+      return completeLessonIfNeeded(nextProgress, lesson);
     });
   }, [update]);
 
@@ -185,8 +189,10 @@ export function useProgress() {
   }, [update]);
 
   const reset = useCallback(() => {
+    const next = createDefaultProgress();
     clearProgress();
-    setProgress(createDefaultProgress());
+    progressRef.current = next;
+    setProgress(next);
   }, []);
 
   const todayActivity = useMemo(() => {

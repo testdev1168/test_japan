@@ -6,16 +6,24 @@ interface StrokeOverlayProps {
 
 export function StrokeOverlay({ kana, strokes, animate = false }: StrokeOverlayProps) {
   return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full text-brand"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden
+    >
       {strokes && strokes.length > 0 ? (
         strokes.map((path, index) => (
           <path
             key={index}
             d={path}
             fill="none"
-            stroke="rgba(37, 99, 235, 0.45)"
-            strokeWidth="1.5"
+            stroke="currentColor"
+            strokeOpacity="0.6"
+            strokeWidth="2.2"
             strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
             className={animate ? 'kana-stroke-path is-animated' : 'kana-stroke-path'}
             style={{ animationDelay: `${index * 350}ms` }}
           />
@@ -27,10 +35,15 @@ export function StrokeOverlay({ kana, strokes, animate = false }: StrokeOverlayP
           textAnchor="middle"
           fontSize="72"
           fontWeight="700"
-          fill="none"
-          stroke="rgba(37, 99, 235, 0.55)"
-          strokeWidth="0.8"
+          fill="currentColor"
+          fillOpacity="0.07"
+          stroke="currentColor"
+          strokeOpacity="0.55"
+          strokeWidth="0.75"
+          strokeLinejoin="round"
+          paintOrder="stroke"
           className={animate ? 'kana-outline is-animated' : 'kana-outline'}
+          style={{ fontFamily: 'var(--font-jp)' }}
         >
           {kana}
         </text>
