@@ -3,9 +3,10 @@ import { Card } from '@/components/ui/Card';
 
 interface TodayStudyProps {
   activity: DailyActivity;
+  showTitle?: boolean;
 }
 
-export function TodayStudy({ activity }: TodayStudyProps) {
+export function TodayStudy({ activity, showTitle = true }: TodayStudyProps) {
   const kanaAverage = activity.kanaScoreCount > 0
     ? Math.round(activity.kanaScoreTotal / activity.kanaScoreCount)
     : null;
@@ -19,10 +20,10 @@ export function TodayStudy({ activity }: TodayStudyProps) {
 
   return (
     <section>
-      <h2 className="mb-3 text-lg font-bold">오늘의 학습 기록</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {showTitle && <h2 className="mb-3 text-lg font-bold">오늘의 학습 기록</h2>}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <Card key={item.label} className="p-4">
+          <Card key={item.label} className="p-4 shadow-none">
             <div className="flex items-center gap-3">
               <span className="text-2xl" aria-hidden>{item.icon}</span>
               <div>

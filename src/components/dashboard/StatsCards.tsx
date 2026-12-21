@@ -5,10 +5,9 @@ import { Card } from '@/components/ui/Card';
 
 interface StatsCardsProps {
   progress: UserProgress;
-  dueCount: number;
 }
 
-export function StatsCards({ progress, dueCount }: StatsCardsProps) {
+export function StatsCards({ progress }: StatsCardsProps) {
   const total = ALL_WORDS.length;
   const mastered = getMasteredWordCount(progress.wordProgress);
   const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
@@ -17,22 +16,19 @@ export function StatsCards({ progress, dueCount }: StatsCardsProps) {
   ).length;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      <Card className="p-5">
-        <p className="text-sm text-muted">숙지한 단어</p>
-        <p className="mt-1 text-3xl font-bold text-success">{rate}<span className="text-base">%</span></p>
-        <p className="mt-1 text-xs text-muted">{mastered}/{total} 단어</p>
-      </Card>
-      <Card className="p-5">
-        <p className="text-sm text-muted">지금 복습할 단어</p>
-        <p className="mt-1 text-3xl font-bold text-accent">{dueCount}<span className="text-base">개</span></p>
-        <p className="mt-1 text-xs text-muted">복습 기한이 된 단어</p>
-      </Card>
-      <Card className="p-5">
-        <p className="text-sm text-muted">학습 중인 단어</p>
-        <p className="mt-1 text-3xl font-bold text-brand">{learning}<span className="text-base">개</span></p>
-        <p className="mt-1 text-xs text-muted">정답 이력으로 복습 간격이 조절돼요</p>
-      </Card>
-    </div>
+    <Card className="p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><span className="text-brand">▥</span> 전체 N5 단어 마스터리</h2>
+        <span className="text-sm font-extrabold text-brand">{rate}%</span>
+      </div>
+      <p className="mt-3 text-sm text-muted">학습 완료 <strong className="text-ink">{mastered}</strong> / 전체 {total}단어</p>
+      <div className="mt-3 h-3 overflow-hidden rounded-badge bg-brand/10">
+        <div className="h-full rounded-badge bg-brand transition-all duration-500" style={{ width: `${rate}%` }} />
+      </div>
+      <div className="mt-2 flex justify-between text-xs font-semibold text-muted">
+        <span>진행률 {rate}%</span>
+        <span>학습 중 {learning}개</span>
+      </div>
+    </Card>
   );
 }

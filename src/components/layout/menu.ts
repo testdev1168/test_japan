@@ -1,8 +1,8 @@
 export type View = 'dashboard' | 'kana' | 'words' | 'quiz';
 
 export const MENU_ITEMS: Array<{ view: View; label: string; icon: string }> = [
-  { view: 'dashboard', label: '대시보드', icon: '🏠' },
-  { view: 'kana', label: '히라가나·가타카나', icon: 'あ' },
+  { view: 'dashboard', label: '홈', icon: '🏠' },
+  { view: 'kana', label: '가나', icon: 'あ' },
   { view: 'words', label: '단어장', icon: '📚' },
   { view: 'quiz', label: '학습', icon: '🎯' },
 ];
