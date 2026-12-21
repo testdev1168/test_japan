@@ -13,6 +13,7 @@
 Status meanings:
 
 - `dictionary_checked`: reading and part of speech matched the selected JMdict entries without a rule warning.
+- `integrity_checked`: source and generated word data passed Unicode script, field, known-reading, and cross-file consistency rules.
 - `machine_checked`: translation and back-translation completed without a rule warning. This is not human verification or approval by an external translation provider.
 - `review_needed`: missing evidence, a warning, or a provider error requires review.
 - `conflict`: a rule found a concrete mismatch.

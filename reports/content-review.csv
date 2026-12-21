@@ -1,4 +1,8 @@
 item_id,item_type,word_id,japanese,field,current_value,proposed_value,status,severity,rule_ids,dictionary_entry_ids,pos_codes,engine_a,engine_b,back_translation,provider,ai_review_status,ai_review_note,notes
+integrity:words.txt,integrity,,,words.txt,,,integrity_checked,none,,,,,,,Unicode / word-data rules,,,스크립트·필드·원문 일치 검사를 통과했습니다.
+integrity:vocab-n5.txt,integrity,,,vocab-n5.txt,,,integrity_checked,none,,,,,,,Unicode / word-data rules,,,스크립트·필드·원문 일치 검사를 통과했습니다.
+integrity:src/data/index.ts,integrity,,,src/data/index.ts,,,integrity_checked,none,,,,,,,Unicode / word-data rules,,,스크립트·필드·원문 일치 검사를 통과했습니다.
+integrity:words.txt ↔ vocab-n5.txt,integrity,,,words.txt ↔ vocab-n5.txt,,,integrity_checked,none,,,,,,,Unicode / word-data rules,,,스크립트·필드·원문 일치 검사를 통과했습니다.
 w-ramen:reading,reading,w-ramen,ラーメン,kanaReading / partOfSpeech,ラーメン | noun,ラーメン,dictionary_checked,none,,1137720 2207500,n,,,,JMdict,,,
 w-ramen:example:0,example,w-ramen,ラーメン,examples[0],ラーメンを食べます。 | 라면을 먹습니다.,라면을 먹습니다.,machine_checked,none,,,,라면을 먹습니다.,,ラーメンを食べます。,AI_DIRECT,aligned,,
 w-biiru:reading,reading,w-biiru,ビール,kanaReading / partOfSpeech,ビール | noun,ビール,dictionary_checked,none,,1104550 2796520,n,,,,JMdict,,,

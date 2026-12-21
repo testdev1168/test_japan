@@ -38,17 +38,6 @@ body {
   font-family: var(--font-jp);
 }
 
-/* Netlify "Powered by Netlify" 배지 숨기기 */
-[class*="netlify"],
-[id*="netlify"],
-a[href*="netlify.com"],
-div[style*="position: fixed"]:has(a[href*="netlify.com"]) {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
 .kana-outline {
   stroke-dasharray: 280;
   stroke-dashoffset: 0;

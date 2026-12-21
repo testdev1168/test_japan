@@ -39,6 +39,7 @@ npm run convert:words
 
 ```bash
 npm run qa:content                 # JMdict 읽기·품사 대조와 규칙 검사
+npm run qa:integrity               # 원문·생성 파일의 문자 스크립트와 데이터 무결성 검사
 npm run qa:content:ai              # AI 직접 검토한 예문 88개 전체 대조
 npm run qa:translate -- --limit=10 # 선택: MyMemory 번역·역번역 샘플
 npm run qa:content -- --translations=reports/translations.csv

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-21T04:52:04.501Z",
+  "generatedAt": "2026-12-21T07:44:16.869Z",
   "totalWords": 453,
   "totalExamples": 88,
-  "totalItems": 541,
+  "totalItems": 545,
   "translatedItems": 88,
   "dictionary": {
     "sourceUrl": "https://raw.githubusercontent.com/eagleflo/jisho/main/JMdict_e.gz",
@@ -10,6 +10,7 @@
     "sha256": "1c22f1bda21fd97d785b3ea7cb17c37277fdedcbbc89492665eee6485eaf8cff"
   },
   "statusCounts": {
+    "integrity:integrity_checked": 4,
     "reading:dictionary_checked": 448,
     "example:machine_checked": 88,
     "reading:review_needed": 5

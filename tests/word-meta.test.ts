@@ -28,6 +28,19 @@ test('주요 단어의 가나 읽기를 정확히 변환한다', () => {
   assert.equal(ALL_WORDS.find((word) => word.id === 'w-daisuki')?.partOfSpeech, 'na-adjective');
 });
 
+test('혼입 문자와 오독을 수정해도 기존 단어 ID는 유지한다', () => {
+  const words = Object.fromEntries(ALL_WORDS.map((word) => [word.id, word]));
+  assert.equal(words['w-asatte']?.reading, '아삿테');
+  assert.equal(words['w-eakon']?.reading, '에어컨');
+  assert.equal(words['w-teeburu']?.reading, '테이부루');
+  assert.equal(words['w-shoubousho']?.reading, '쇼보쇼');
+  assert.equal(words['w-eakon']?.romaji, 'eakon');
+  assert.equal(words['w-teeburu']?.romaji, 'teeburu');
+  assert.equal(words['w-gogen']?.romaji, 'gozen');
+  assert.equal(words['w-eikan']?.romaji, 'eigakan');
+  assert.equal(words['w-tenin']?.romaji, "ten'in");
+});
+
 test('AI 번역 검토로 확인한 한국어 예문을 수정한다', () => {
   const examples = Object.fromEntries(ALL_WORDS.map((word) => [word.id, word.examples[0]?.korean]));
   assert.equal(examples['w-ohayou-gozaimasu'], '좋은 아침이에요. 오늘은 날씨가 좋네요.');

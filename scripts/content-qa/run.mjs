@@ -5,6 +5,7 @@ import { ALL_WORDS } from '../../src/data/index.ts';
 import { parseCsv, toCsv } from './csv.mjs';
 import { ensureDictionary, loadDictionaryEntries, entriesForWord } from './dictionary.mjs';
 import { inspectExample, inspectReading } from './rules.mjs';
+import { compareWordData, inspectGeneratedWordData, inspectWordData } from './integrity.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const reportsDirectory = join(root, 'reports');
@@ -34,6 +35,31 @@ function highestSeverity(findings) {
   return 'none';
 }
 
+function makeIntegrityRow(itemId, file, finding) {
+  return {
+    itemId,
+    itemType: 'integrity',
+    wordId: '',
+    japanese: '',
+    field: file,
+    currentValue: finding?.currentValue ?? '',
+    proposedValue: finding?.proposedValue ?? '',
+    status: finding ? (finding.severity === 'error' ? 'conflict' : 'review_needed') : 'integrity_checked',
+    severity: finding?.severity ?? 'none',
+    ruleIds: finding?.ruleId ?? '',
+    dictionaryEntryIds: '',
+    posCodes: '',
+    engineA: '',
+    engineB: '',
+    backTranslation: '',
+    provider: 'Unicode / word-data rules',
+    aiReviewStatus: '',
+    aiReviewNote: '',
+    notes: finding?.message ?? '스크립트·필드·원문 일치 검사를 통과했습니다.',
+    findings: finding ? [finding] : [],
+  };
+}
+
 await mkdir(reportsDirectory, { recursive: true });
 const sources = process.env.JMDICT_URL ? [process.env.JMDICT_URL] : undefined;
 const dictionary = await ensureDictionary(join(root, '.cache'), sources);
@@ -50,6 +76,26 @@ const entriesByTarget = await loadDictionaryEntries(dictionary.filePath, targetV
 const translations = await loadTranslations(args.translations);
 const rows = [];
 const translationInput = [];
+const [wordsSource, vocabSource, generatedSource] = await Promise.all([
+  readFile(join(root, 'words.txt'), 'utf8'),
+  readFile(join(root, 'vocab-n5.txt'), 'utf8'),
+  readFile(join(root, 'src/data/index.ts'), 'utf8'),
+]);
+const integritySources = [
+  { file: 'words.txt', findings: inspectWordData(wordsSource) },
+  { file: 'vocab-n5.txt', findings: inspectWordData(vocabSource) },
+  { file: 'src/data/index.ts', findings: inspectGeneratedWordData(generatedSource) },
+  { file: 'words.txt ↔ vocab-n5.txt', findings: compareWordData(wordsSource, vocabSource) },
+];
+for (const source of integritySources) {
+  if (source.findings.length === 0) {
+    rows.push(makeIntegrityRow(`integrity:${source.file}`, source.file));
+    continue;
+  }
+  for (const [index, finding] of source.findings.entries()) {
+    rows.push(makeIntegrityRow(`integrity:${source.file}:${finding.line ?? index + 1}:${finding.ruleId}`, source.file, finding));
+  }
+}
 
 for (const word of ALL_WORDS) {
   const reading = inspectReading(word, entriesForWord(entriesByTarget, word));

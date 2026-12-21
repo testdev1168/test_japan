@@ -13,6 +13,17 @@ The following issues were found by the QA pipeline and corrected in the source d
 
 The latest report has no `dictionary_reading_mismatch` conflicts. Five reading items still need review: four without a matching JMdict entry and one with only a partial match for multiple readings. These are not automatically changed.
 
+## Korean reading integrity corrections
+
+| Word | Previous | Corrected |
+|---|---|---|
+| 明後日 | 앗테 | 아삿테 |
+| エアコン | 에акон (Cyrillic mixed) | 에어컨 |
+| テーブル | 테ブル (Katakana mixed) | 테이부루 |
+| 消防署 | 쇼보ショ (Katakana mixed) | 쇼보쇼 |
+
+`vocab-n5.txt` was also synchronized with the earlier `午前`, `映画館`, and `店員` corrections in `words.txt`. Word IDs and romaji-based storage identities remain unchanged. `npm run qa:integrity` now checks both source files and the generated data for script mixing, abnormal Unicode, known reading regressions, and cross-file mismatches.
+
 ## Direct AI translation review
 
 On 2026-12-21, all 88 examples received a direct AI Korean translation, an AI Japanese back-translation, and a comparison with the existing Korean translation. The provider label is `AI_DIRECT`; no Google, Papago, or MyMemory result is represented as part of this full review. The same AI session produced the translation and back-translation, so this is not independent engine agreement or human verification.
