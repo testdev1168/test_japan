@@ -48,3 +48,38 @@ div[style*="position: fixed"]:has(a[href*="netlify.com"]) {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+.kana-outline {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 0;
+}
+
+.kana-outline.is-animated {
+  animation: kana-outline-draw 1.8s ease-in-out;
+}
+
+.kana-stroke-path {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 0;
+}
+
+.kana-stroke-path.is-animated {
+  animation: kana-stroke-draw 0.7s ease-in-out both;
+}
+
+@keyframes kana-outline-draw {
+  from { stroke-dashoffset: 280; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes kana-stroke-draw {
+  from { stroke-dashoffset: 180; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kana-outline.is-animated,
+  .kana-stroke-path.is-animated {
+    animation: none;
+  }
+}

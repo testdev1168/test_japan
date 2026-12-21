@@ -1,25 +1,40 @@
 interface StrokeOverlayProps {
-  strokes: string[];
+  kana: string;
+  strokes?: string[];
+  animate?: boolean;
 }
 
-/** 획순 가이드 오버레이 — SVG path로 표시 */
-export function StrokeOverlay({ strokes }: StrokeOverlayProps) {
+export function StrokeOverlay({ kana, strokes, animate = false }: StrokeOverlayProps) {
   return (
-    <svg
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-    >
-      {strokes.map((d, i) => (
-        <path
-          key={i}
-          d={d}
+    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      {strokes && strokes.length > 0 ? (
+        strokes.map((path, index) => (
+          <path
+            key={index}
+            d={path}
+            fill="none"
+            stroke="rgba(37, 99, 235, 0.45)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            className={animate ? 'kana-stroke-path is-animated' : 'kana-stroke-path'}
+            style={{ animationDelay: `${index * 350}ms` }}
+          />
+        ))
+      ) : (
+        <text
+          x="50"
+          y="58"
+          textAnchor="middle"
+          fontSize="72"
+          fontWeight="700"
           fill="none"
-          stroke="rgba(37, 99, 235, 0.3)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      ))}
+          stroke="rgba(37, 99, 235, 0.55)"
+          strokeWidth="0.8"
+          className={animate ? 'kana-outline is-animated' : 'kana-outline'}
+        >
+          {kana}
+        </text>
+      )}
     </svg>
   );
 }

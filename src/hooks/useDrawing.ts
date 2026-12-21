@@ -1,10 +1,11 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 /** 캔버스 그리기 훅 — 포인터 이벤트 기반 선 그리기 */
 export function useDrawing() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const lastPos = useRef<{ x: number; y: number } | null>(null);
+  const [strokeCount, setStrokeCount] = useState(0);
 
   /** CSS 좌표를 캔버스 내부 좌표로 변환 (해상도 불일치 보정) */
   const toCanvasPos = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -20,6 +21,7 @@ export function useDrawing() {
   }, []);
 
   const clear = useCallback(() => {
+    setStrokeCount(0);
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -32,7 +34,9 @@ export function useDrawing() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    if (drawing.current) return;
     drawing.current = true;
+    setStrokeCount((count) => count + 1);
     canvas.setPointerCapture(e.pointerId);
     const pos = toCanvasPos(e);
     lastPos.current = pos;
@@ -73,5 +77,5 @@ export function useDrawing() {
     lastPos.current = null;
   }, []);
 
-  return { canvasRef, clear, onPointerDown, onPointerMove, onPointerUp: stopDrawing, onPointerCancel: stopDrawing };
+  return { canvasRef, strokeCount, clear, onPointerDown, onPointerMove, onPointerUp: stopDrawing, onPointerCancel: stopDrawing };
 }

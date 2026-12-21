@@ -1,5 +1,5 @@
-// N5 단어 데이터 — words.txt에서 자동 생성됨
-import type { Category, Word } from '@/types';
+import type { Category, Word, WordSeed } from '../types/index.ts';
+import { enrichWords } from './word-meta.ts';
 
 export const QUIZ_STUDY_SIZE = 30;
 
@@ -17,7 +17,7 @@ export const CATEGORIES: Category[] = [
   '기타',
 ];
 
-export const ALL_WORDS: Word[] = [
+const BASE_WORDS: WordSeed[] = [
   { id: 'w-ramen', japanese: 'ラーメン', reading: '라멘', meaning: '라면', romaji: 'ramen', category: '음식', emoji: '🍜', memorized: true },
   { id: 'w-biiru', japanese: 'ビール', reading: '비루', meaning: '맥주', romaji: 'biiru', category: '음식', emoji: '🍺', memorized: false },
   { id: 'w-omizu', japanese: 'お水', reading: '오미즈', meaning: '물', romaji: 'omizu', category: '음식', emoji: '💧', memorized: false },
@@ -473,19 +473,25 @@ export const ALL_WORDS: Word[] = [
   { id: 'w-yoko', japanese: '横', reading: '요코', meaning: '옆, 가로', romaji: 'yoko', category: '기타', emoji: '↔️', memorized: false },
 ];
 
+export const ALL_WORDS: Word[] = enrichWords(BASE_WORDS);
+
 export function getWordById(id: string): Word | undefined {
-  return ALL_WORDS.find((w) => w.id === id);
+  return ALL_WORDS.find((word) => word.id === id);
 }
 
 export function randomWords(count: number): Word[] {
-  const shuffled = [...ALL_WORDS].sort(() => Math.random() - 0.5);
+  const shuffled = [...ALL_WORDS];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+  }
   return shuffled.slice(0, Math.min(count, shuffled.length));
 }
 
 export function wordsByCategory(category: Category): Word[] {
-  return ALL_WORDS.filter((w) => w.category === category);
+  return ALL_WORDS.filter((word) => word.category === category);
 }
 
 export function categoryStats(): Array<{ total: number }> {
-  return CATEGORIES.map((c) => ({ total: wordsByCategory(c).length }));
+  return CATEGORIES.map((category) => ({ total: wordsByCategory(category).length }));
 }

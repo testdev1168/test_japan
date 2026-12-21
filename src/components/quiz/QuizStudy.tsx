@@ -16,7 +16,7 @@ export function QuizStudy({ words, onReroll }: QuizStudyProps) {
 
   const speakButton = (w: Word, className = '') => (
     <button
-      onClick={() => speakJapanese(w.japanese)}
+      onClick={() => speakJapanese(w.kanaReading || w.japanese)}
       aria-label={`${w.japanese} 발음 듣기`}
       className={`flex min-h-11 min-w-11 items-center justify-center rounded-button border border-border bg-background text-lg transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-95 ${className}`}
     >

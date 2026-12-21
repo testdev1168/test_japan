@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Category, UserProgress } from '@/types';
+import type { Category, UserProgress, Word } from '@/types';
 import { useWords, type StateFilter } from '@/hooks/useWords';
 import { WordCard } from './WordCard';
 import { WordListItem } from './WordListItem';
+import { WordDetail } from './WordDetail';
 import { Card } from '@/components/ui/Card';
 
 interface WordBookViewProps {
@@ -10,7 +11,7 @@ interface WordBookViewProps {
   initialCategory: Category | null;
   onToggleMemorized: (id: string) => void;
   onToggleFavorite: (id: string) => void;
-  onSpeak: (text: string) => void;
+  onSpeak: (text: string, rate?: number) => void;
 }
 
 const STATE_FILTERS: { value: StateFilter; label: string }[] = [
@@ -18,6 +19,8 @@ const STATE_FILTERS: { value: StateFilter; label: string }[] = [
   { value: 'unmemorized', label: '미암기' },
   { value: 'memorized', label: '암기완료' },
   { value: 'favorite', label: '즐겨찾기' },
+  { value: 'due', label: '복습 필요' },
+  { value: 'mistakes', label: '오답 단어' },
 ];
 
 type ViewMode = 'card' | 'list';
@@ -30,6 +33,7 @@ export function WordBookView({
   onSpeak,
 }: WordBookViewProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [selectedWord, setSelectedWord] = useState<Word | null>(null);
   const {
     words,
     categories,
@@ -45,7 +49,7 @@ export function WordBookView({
     totalPages,
     goToPage,
     pageSize,
-  } = useWords(progress.memorizedWordIds, progress.favoriteWordIds);
+  } = useWords(progress.memorizedWordIds, progress.favoriteWordIds, progress.wordProgress);
 
   useEffect(() => {
     if (initialCategory) setCategory(initialCategory);
@@ -68,12 +72,14 @@ export function WordBookView({
       onToggleMemorized,
       onToggleFavorite,
       onSpeak,
+      onSelect: setSelectedWord,
     };
     return viewMode === 'card' ? <WordCard {...common} /> : <WordListItem {...common} />;
   };
 
   return (
-    <div className="space-y-6">
+    <>
+      <div className="space-y-6">
       {/* 최상단: 제목 */}
       <div>
         <h1 className="text-2xl font-bold text-brand">단어장</h1>
@@ -86,7 +92,7 @@ export function WordBookView({
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="검색: 일본어 / 뜻 / 한글 읽기 / 로마자"
+          placeholder="검색: 일본어 / 가나 / 뜻 / 한글 읽기 / 로마자 / 예문"
           className="w-full rounded-button border border-border bg-surface px-4 py-2.5 text-sm outline-none focus:border-accent"
         />
         {/* 카테고리 필터 */}
@@ -186,6 +192,18 @@ export function WordBookView({
       ) : (
         <div className="flex flex-col gap-2">{currentPageWords.map(renderWord)}</div>
       )}
-    </div>
+      </div>
+      {selectedWord && (
+        <WordDetail
+          word={selectedWord}
+          progress={progress.wordProgress[selectedWord.id]}
+          favorite={progress.favoriteWordIds.includes(selectedWord.id)}
+          memorized={progress.memorizedWordIds.includes(selectedWord.id)}
+          onClose={() => setSelectedWord(null)}
+          onToggleFavorite={onToggleFavorite}
+          onToggleMemorized={onToggleMemorized}
+        />
+      )}
+    </>
   );
 }
