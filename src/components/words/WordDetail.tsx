@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { Word, WordProgress } from '@/types';
+import type { Word, WordExample, WordProgress } from '@/types';
 import { getWordById } from '@/data';
 import { PART_OF_SPEECH_LABELS } from '@/data/word-meta';
 import { getMasteryLabel } from '@/utils/srs';
@@ -8,6 +8,10 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { WordAudioButtons } from './WordAudioButtons';
 import { ConjugationHint } from './ConjugationHint';
+
+function getExampleReviewLabel(example: WordExample): string {
+  return example.reviewStatus === 'ai_reviewed' ? 'AI 번역·역번역 검토 완료' : 'AI 생성 초안 · 자동 검사';
+}
 
 interface WordDetailProps {
   word: Word;
@@ -82,12 +86,20 @@ export function WordDetail({
             <div className="mt-3 space-y-3">
               {word.examples.map((example) => (
                 <div key={example.japanese} className="rounded-card border border-border p-4">
+                  <Badge tone={example.reviewStatus === 'ai_reviewed' ? 'accent' : 'muted'} className="mb-2">
+                    {getExampleReviewLabel(example)}
+                  </Badge>
                   <p className="font-jp text-lg font-semibold leading-8 text-ink">{example.japanese}</p>
                   <p className="mt-1 text-sm text-muted">{example.korean}</p>
                   <ConjugationHint hint={example.conjugationHint} />
                 </div>
               ))}
-              <p className="text-xs leading-5 text-muted">AI 직접 번역·역번역과 규칙 검사를 마쳤지만 원어민 검수는 아직 필요해요.</p>
+              {word.examples.some((example) => example.reviewStatus === 'ai_draft') && (
+                <p className="text-xs leading-5 text-muted">신규 AI 생성 초안은 자동 규칙 검사만 완료한 콘텐츠입니다.</p>
+              )}
+              {word.examples.some((example) => example.reviewStatus === 'ai_reviewed') && (
+                <p className="text-xs leading-5 text-muted">기존 예문은 AI 직접 번역·역번역과 규칙 검사를 마쳤습니다.</p>
+              )}
             </div>
           ) : (
             <p className="mt-2 rounded-card bg-background p-4 text-sm leading-6 text-muted">아직 AI 예문 초안이 없는 단어예요. 읽기와 예문은 사전·번역기·규칙 검사로 검토 중입니다.</p>

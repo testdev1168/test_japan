@@ -43,3 +43,13 @@ Seventy-nine existing translations were marked `aligned`. These nine were correc
 | 何をする？ | 무엇을 하다? | 뭐 해? | 비격식 의문문에 맞는 자연스러운 표현 |
 
 After also fixing a false positive that treated the lexicalized apology `すみません` as a negative verb ending, all 88 examples are `machine_checked`; no example remains `review_needed` or `conflict` under the current rules. This does not replace native-speaker review. The earlier 10-item MyMemory sample remains separately in `reports/translations.csv` and is not mixed into the 88-item direct-AI evidence.
+
+## 2026-12-21 — N5 확장과 예문 453개 AI 보조 검토
+
+- 기존 검토 증거 88개를 보존하고 신규 예문 365개의 AI 직접 번역·역번역 및 비교 증거를 추가해 `ai-translations.csv`가 453행이 되었습니다. 기존 88개는 `ai_reviewed`, 신규 365개는 `ai_draft`로 구분합니다.
+- 전체 AI 비교 상태는 `aligned` 422건, `corrected` 25건, `review_needed` 6건입니다. 검토 필요 ID는 `w-genki`, `w-keitai`, `w-obasan`, `w-tsumaranai`, `w-ni`, `w-ane`이며 검토를 통과한 것처럼 변경하지 않았습니다.
+- `八時→8시` 같은 한자 숫자 11건의 오탐을 숫자의 실제 값을 비교하도록 수정했습니다. 한국어 고유어 수사는 기존 검사 범위를 유지하고 실제 숫자 불일치는 계속 오류로 탐지하는 회귀 테스트를 추가했습니다.
+- `危ない`, `つまらない`를 부정 동사로 오인하거나 한국어 `모르겠습니다`를 부정 표현으로 인식하지 못하던 규칙도 수정했습니다. 검사 통과 기준을 낮추지 않았습니다.
+- 최신 `content-review` 리포트는 910행이며 예문 `machine_checked` 445건·`review_needed` 8건, 읽기 `dictionary_checked` 448건·`review_needed` 5건이고 `conflict`는 0건입니다. 남은 역번역 유사도 경고 2건과 읽기 검토 5건은 그대로 보관합니다.
+- 신규 문법 20항목, 읽기·듣기 지문 6개, 미니 모의시험 20문항은 단어 예문 번역 증거에 포함되지 않는 `AI 생성 초안`입니다. 데이터·화면 테스트로 구조를 검증했지만 원어민 검수는 이번 작업 범위에서 제외했습니다.
+- 과거 `c7aef3b` 리포트와 소스 스냅샷은 수정하지 않았습니다.

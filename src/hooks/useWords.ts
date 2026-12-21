@@ -1,3 +1,4 @@
+// 단어 검색, 카테고리·학습 상태 필터와 페이지네이션을 관리하는 훅
 import { useCallback, useMemo, useState } from 'react';
 import { ALL_WORDS, CATEGORIES } from '@/data';
 import type { Category, WordProgress } from '@/types';
@@ -12,9 +13,9 @@ export function useWords(
   favoriteIds: string[],
   wordProgress: Record<string, WordProgress>,
 ) {
-  const [category, setCategory] = useState<Category | 'all'>('all');
-  const [state, setState] = useState<StateFilter>('all');
-  const [query, setQuery] = useState('');
+  const [category, setCategoryState] = useState<Category | 'all'>('all');
+  const [state, setStateValue] = useState<StateFilter>('all');
+  const [query, setQueryValue] = useState('');
   const [page, setPage] = useState(1);
 
   const memSet = useMemo(() => new Set(memorizedIds), [memorizedIds]);
@@ -41,6 +42,18 @@ export function useWords(
   const totalPages = Math.max(1, Math.ceil(words.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
 
+  const setCategory = useCallback((nextCategory: Category | 'all') => {
+    setCategoryState(nextCategory);
+    setPage(1);
+  }, []);
+  const setState = useCallback((nextState: StateFilter) => {
+    setStateValue(nextState);
+    setPage(1);
+  }, []);
+  const setQuery = useCallback((nextQuery: string) => {
+    setQueryValue(nextQuery);
+    setPage(1);
+  }, []);
   const goToPage = useCallback((nextPage: number) => {
     setPage(Math.max(1, Math.min(nextPage, totalPages)));
   }, [totalPages]);
@@ -49,11 +62,11 @@ export function useWords(
     words,
     categories: ['all', ...CATEGORIES] as Array<Category | 'all'>,
     category,
-    setCategory: (nextCategory: Category | 'all') => { setCategory(nextCategory); setPage(1); },
+    setCategory,
     state,
-    setState: (nextState: StateFilter) => { setState(nextState); setPage(1); },
+    setState,
     query,
-    setQuery: (nextQuery: string) => { setQuery(nextQuery); setPage(1); },
+    setQuery,
     totalCount: ALL_WORDS.length,
     filteredCount: words.length,
     page: currentPage,

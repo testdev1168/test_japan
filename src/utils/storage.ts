@@ -1,4 +1,8 @@
-import type { DailyActivity, UserProgress, UserSettings } from '../types/index.ts';
+// 학습 진도와 설정의 브라우저 저장·복원·마이그레이션을 담당하는 모듈
+import type { UserProgress, UserSettings } from '../types/index.ts';
+import { emptyDailyActivity } from './activity.ts';
+
+export { emptyDailyActivity };
 
 const STORAGE_KEY = 'jp-vocab-progress-v3';
 const LEGACY_STORAGE_KEY = 'jp-vocab-progress-v2';
@@ -10,19 +14,6 @@ export const DEFAULT_SETTINGS: UserSettings = {
   dailyMinutes: 15,
   showKoreanReading: true,
 };
-
-export function emptyDailyActivity(): DailyActivity {
-  return {
-    memorized: 0,
-    quizCount: 0,
-    quizCorrect: 0,
-    kanaPractice: 0,
-    reviews: 0,
-    newWords: 0,
-    kanaScoreTotal: 0,
-    kanaScoreCount: 0,
-  };
-}
 
 export function createDefaultProgress(): UserProgress {
   return {

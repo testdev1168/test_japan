@@ -1,8 +1,9 @@
+// 대시보드의 오늘 학습, 추천 단어와 학습 로드맵을 렌더링하는 컴포넌트
 import type { CurriculumLesson, CurriculumUnit, DailyActivity, DailyPlan, UserProgress } from '@/types';
 import { getDueWords } from '@/utils/srs';
 import { ALL_WORDS } from '@/data';
 import { PART_OF_SPEECH_LABELS } from '@/data/word-meta';
-import { TodayStudy } from './QuestList';
+import { TodayStudy } from './TodayStudy';
 import { RoadmapList } from './RoadmapList';
 import { StatsCards } from './StatsCards';
 import { TodayPlan } from './TodayPlan';

@@ -1,3 +1,4 @@
+// SRS 복습 일정과 단어별 숙지 상태를 계산하는 순수 함수
 import type { MasteryStage, ReviewRating, Word, WordProgress } from '../types/index.ts';
 import { addDaysToKey, isDateKeyDue, todayKey } from './date.ts';
 
@@ -28,8 +29,8 @@ export function gradeReview(
   current: WordProgress,
   rating: ReviewRating,
   today = todayKey(),
+  correct = rating !== 'again',
 ): WordProgress {
-  const correct = rating !== 'again';
   let easeFactor = current.easeFactor;
   let intervalDays = 0;
   let repetitions = 0;
@@ -63,7 +64,7 @@ export function gradeReview(
 
   return {
     ...current,
-    stage: rating === 'again' ? 'learning' : stageFor(intervalDays, repetitions),
+    stage: !correct || rating === 'again' ? 'learning' : stageFor(intervalDays, repetitions),
     easeFactor: Math.round(easeFactor * 100) / 100,
     intervalDays,
     dueDate: addDaysToKey(today, intervalDays),

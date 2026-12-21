@@ -1,3 +1,4 @@
+// 단어 메타데이터와 전 단어 예문 범위를 검증하는 테스트
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL_WORDS } from '../src/data/index.ts';
@@ -54,16 +55,20 @@ test('AI 번역 검토로 확인한 한국어 예문을 수정한다', () => {
   assert.equal(examples['w-suru'], '뭐 해?');
 });
 
-test('확장 콘텐츠의 예문은 빈칸 문제로 사용할 수 있다', () => {
+test('전 단어의 예문은 검토 상태를 구분하고 빈칸 문제로 사용할 수 있다', () => {
   const enriched = ALL_WORDS.filter((word) => word.contentStatus === 'enriched');
-  assert.ok(enriched.length >= 80);
+  assert.equal(enriched.length, ALL_WORDS.length);
   for (const word of enriched) {
     assert.ok(word.examples.length > 0, word.id);
     assert.ok(word.examples.every((example) => example.japanese && example.korean), word.id);
   }
   const questions = createPracticeQuestions('cloze', enriched, ALL_WORDS);
-  assert.equal(questions.length, enriched.length);
+  assert.equal(questions.length, ALL_WORDS.length);
   assert.ok(questions.every((question) => question.prompt.includes('____')));
+
+  const examples = ALL_WORDS.flatMap((word) => word.examples);
+  assert.equal(examples.filter((example) => example.reviewStatus === 'ai_reviewed').length, 88);
+  assert.equal(examples.filter((example) => example.reviewStatus === 'ai_draft').length, 365);
 });
 
 test('동사와 형용사 예문은 변화 규칙 힌트를 함께 제공한다', () => {

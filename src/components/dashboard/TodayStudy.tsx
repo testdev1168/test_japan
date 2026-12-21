@@ -1,3 +1,4 @@
+// 당일 학습 활동 지표를 카드 목록으로 렌더링하는 컴포넌트
 import type { DailyActivity } from '@/types';
 import { Card } from '@/components/ui/Card';
 

@@ -1,3 +1,5 @@
+// 단어 학습 앱의 공통 도메인 타입을 정의하는 모듈
+
 export type Category =
   | '인사·표현'
   | '숫자·수량'
@@ -22,11 +24,14 @@ export type PartOfSpeech =
 
 export type ContentStatus = 'basic' | 'enriched';
 
+export type ExampleReviewStatus = 'ai_reviewed' | 'ai_draft';
+
 export interface WordExample {
   japanese: string;
   korean: string;
   clozeJapanese?: string;
   conjugationHint?: string;
+  reviewStatus?: ExampleReviewStatus;
 }
 
 export interface Word {
@@ -52,18 +57,6 @@ export type WordSeed = Omit<
   'kanaReading' | 'partOfSpeech' | 'examples' | 'relatedWordIds' | 'contentStatus' | 'audioUrl' | 'pitchAccent'
 > &
   Partial<Pick<Word, 'kanaReading' | 'partOfSpeech' | 'examples' | 'relatedWordIds' | 'contentStatus' | 'audioUrl' | 'pitchAccent'>>;
-
-export interface Quest {
-  id: string;
-  title: string;
-  description: string;
-  target: number;
-  unit: QuestUnit;
-  rewardXp: number;
-  icon: string;
-}
-
-export type QuestUnit = 'words' | 'reviews' | 'streak';
 
 export interface DailyActivity {
   memorized: number;
@@ -112,24 +105,13 @@ export interface UserProgress {
   lastStudyDate: string | null;
   memorizedWordIds: string[];
   favoriteWordIds: string[];
+  // 이전 버전의 저장 데이터를 읽기 위해 유지하는 필드
   completedQuestIds: string[];
   completedLessonIds: string[];
   quizBestScore: number;
   dailyActivity: Record<string, DailyActivity>;
   wordProgress: Record<string, WordProgress>;
   settings: UserSettings;
-}
-
-export interface QuizState {
-  wordIds: string[];
-  currentIndex: number;
-  options: Word[];
-  maxHearts: number;
-  hearts: number;
-  correctCount: number;
-  selectedOption: string | null;
-  feedback: 'correct' | 'wrong' | null;
-  gameOver: boolean;
 }
 
 export interface CurriculumLesson {

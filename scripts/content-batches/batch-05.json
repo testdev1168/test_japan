@@ -1,0 +1,490 @@
+[
+  {
+    "id": "w-gyuunyuu",
+    "japanese": "牛乳",
+    "kanaReading": "ぎゅうにゅう",
+    "meaning": "우유",
+    "partOfSpeech": "noun",
+    "category": "음식"
+  },
+  {
+    "id": "w-tori",
+    "japanese": "鳥",
+    "kanaReading": "とり",
+    "meaning": "새",
+    "partOfSpeech": "noun",
+    "category": "동물"
+  },
+  {
+    "id": "w-kanashii",
+    "japanese": "悲しい",
+    "kanaReading": "かなしい",
+    "meaning": "슬프다",
+    "partOfSpeech": "i-adjective",
+    "category": "형용사"
+  },
+  {
+    "id": "w-tsukue",
+    "japanese": "机",
+    "kanaReading": "つくえ",
+    "meaning": "책상",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-shitsureishimasu",
+    "japanese": "失礼します",
+    "kanaReading": "しつれいします",
+    "meaning": "실례하겠습니다",
+    "partOfSpeech": "expression",
+    "category": "인사·표현"
+  },
+  {
+    "id": "w-ichi",
+    "japanese": "一",
+    "kanaReading": "いち",
+    "meaning": "하나",
+    "partOfSpeech": "numeral",
+    "category": "숫자·수량"
+  },
+  {
+    "id": "w-shichi-nana",
+    "japanese": "七",
+    "kanaReading": "しち／なな",
+    "meaning": "일곱",
+    "partOfSpeech": "numeral",
+    "category": "숫자·수량"
+  },
+  {
+    "id": "w-man",
+    "japanese": "万",
+    "kanaReading": "まん",
+    "meaning": "만",
+    "partOfSpeech": "numeral",
+    "category": "숫자·수량"
+  },
+  {
+    "id": "w-zenbu",
+    "japanese": "全部",
+    "kanaReading": "ぜんぶ",
+    "meaning": "전부",
+    "partOfSpeech": "noun",
+    "category": "숫자·수량"
+  },
+  {
+    "id": "w-ima",
+    "japanese": "今",
+    "kanaReading": "いま",
+    "meaning": "지금",
+    "partOfSpeech": "noun",
+    "category": "날짜·시간"
+  },
+  {
+    "id": "w-maitsuki",
+    "japanese": "毎月",
+    "kanaReading": "まいつき",
+    "meaning": "매월",
+    "partOfSpeech": "noun",
+    "category": "날짜·시간"
+  },
+  {
+    "id": "w-yuugata",
+    "japanese": "夕方",
+    "kanaReading": "ゆうがた",
+    "meaning": "저녁",
+    "partOfSpeech": "noun",
+    "category": "날짜·시간"
+  },
+  {
+    "id": "w-shuu",
+    "japanese": "週",
+    "kanaReading": "しゅう",
+    "meaning": "주",
+    "partOfSpeech": "noun",
+    "category": "날짜·시간"
+  },
+  {
+    "id": "w-ani",
+    "japanese": "兄",
+    "kanaReading": "あに",
+    "meaning": "형, 오빠",
+    "partOfSpeech": "noun",
+    "category": "가족"
+  },
+  {
+    "id": "w-musuko",
+    "japanese": "息子",
+    "kanaReading": "むすこ",
+    "meaning": "아들",
+    "partOfSpeech": "noun",
+    "category": "가족"
+  },
+  {
+    "id": "w-tsuma",
+    "japanese": "妻",
+    "kanaReading": "つま",
+    "meaning": "아내",
+    "partOfSpeech": "noun",
+    "category": "가족"
+  },
+  {
+    "id": "w-odoru",
+    "japanese": "踊る",
+    "kanaReading": "おどる",
+    "meaning": "춤추다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-kaimono-suru",
+    "japanese": "買い物する",
+    "kanaReading": "かいものする",
+    "meaning": "장보다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-suwaru",
+    "japanese": "座る",
+    "kanaReading": "すわる",
+    "meaning": "앉다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-iu",
+    "japanese": "言う",
+    "kanaReading": "いう",
+    "meaning": "말하다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-kotaeru",
+    "japanese": "答える",
+    "kanaReading": "こたえる",
+    "meaning": "대답하다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-noru",
+    "japanese": "乗る",
+    "kanaReading": "のる",
+    "meaning": "타다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-migaku",
+    "japanese": "磨く",
+    "kanaReading": "みがく",
+    "meaning": "닦다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-tsukau",
+    "japanese": "使う",
+    "kanaReading": "つかう",
+    "meaning": "쓰다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-yorokobu",
+    "japanese": "喜ぶ",
+    "kanaReading": "よろこぶ",
+    "meaning": "기뻐하다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-suteru",
+    "japanese": "捨てる",
+    "kanaReading": "すてる",
+    "meaning": "버리다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-yoyaku-suru",
+    "japanese": "予約する",
+    "kanaReading": "よやくする",
+    "meaning": "예약하다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-shucchou-suru",
+    "japanese": "出張する",
+    "kanaReading": "しゅっちょうする",
+    "meaning": "출장 가다",
+    "partOfSpeech": "verb",
+    "category": "동사"
+  },
+  {
+    "id": "w-yasashii",
+    "japanese": "易しい",
+    "kanaReading": "やさしい",
+    "meaning": "쉽다",
+    "partOfSpeech": "i-adjective",
+    "category": "형용사"
+  },
+  {
+    "id": "w-kurai",
+    "japanese": "暗い",
+    "kanaReading": "くらい",
+    "meaning": "어둡다",
+    "partOfSpeech": "i-adjective",
+    "category": "형용사"
+  },
+  {
+    "id": "w-karui",
+    "japanese": "軽い",
+    "kanaReading": "かるい",
+    "meaning": "가볍다",
+    "partOfSpeech": "i-adjective",
+    "category": "형용사"
+  },
+  {
+    "id": "w-abunai",
+    "japanese": "危ない",
+    "kanaReading": "あぶない",
+    "meaning": "위험하다",
+    "partOfSpeech": "i-adjective",
+    "category": "형용사"
+  },
+  {
+    "id": "w-benri",
+    "japanese": "便利",
+    "kanaReading": "べんり",
+    "meaning": "편리하다",
+    "partOfSpeech": "na-adjective",
+    "category": "형용사"
+  },
+  {
+    "id": "w-wakai",
+    "japanese": "若い",
+    "kanaReading": "わかい",
+    "meaning": "젊다",
+    "partOfSpeech": "i-adjective",
+    "category": "형용사"
+  },
+  {
+    "id": "w-kaisha",
+    "japanese": "会社",
+    "kanaReading": "かいしゃ",
+    "meaning": "회사",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-kissaten",
+    "japanese": "喫茶店",
+    "kanaReading": "きっさてん",
+    "meaning": "찻집",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-doubutsuen",
+    "japanese": "動物園",
+    "kanaReading": "どうぶつえん",
+    "meaning": "동물원",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-kaban",
+    "japanese": "鞄",
+    "kanaReading": "かばん",
+    "meaning": "가방",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-eakon",
+    "japanese": "エアコン",
+    "kanaReading": "エアコン",
+    "meaning": "에어컨",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-nooto",
+    "japanese": "ノート",
+    "kanaReading": "ノート",
+    "meaning": "노트",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-kutsushita",
+    "japanese": "靴下",
+    "kanaReading": "くつした",
+    "meaning": "양말",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-jitensha",
+    "japanese": "自転車",
+    "kanaReading": "じてんしゃ",
+    "meaning": "자전거",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-mizu",
+    "japanese": "水",
+    "kanaReading": "みず",
+    "meaning": "물",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-kaze",
+    "japanese": "風",
+    "kanaReading": "かぜ",
+    "meaning": "바람",
+    "partOfSpeech": "noun",
+    "category": "일상·사물"
+  },
+  {
+    "id": "w-karee-raisu",
+    "japanese": "カレーライス",
+    "kanaReading": "カレーライス",
+    "meaning": "카레라이스",
+    "partOfSpeech": "noun",
+    "category": "음식"
+  },
+  {
+    "id": "w-banana",
+    "japanese": "バナナ",
+    "kanaReading": "バナナ",
+    "meaning": "바나나",
+    "partOfSpeech": "noun",
+    "category": "음식"
+  },
+  {
+    "id": "w-saru",
+    "japanese": "猿",
+    "kanaReading": "さる",
+    "meaning": "원숭이",
+    "partOfSpeech": "noun",
+    "category": "동물"
+  },
+  {
+    "id": "w-nezumi",
+    "japanese": "鼠",
+    "kanaReading": "ねずみ",
+    "meaning": "쥐",
+    "partOfSpeech": "noun",
+    "category": "동물"
+  },
+  {
+    "id": "w-umi",
+    "japanese": "海",
+    "kanaReading": "うみ",
+    "meaning": "바다",
+    "partOfSpeech": "noun",
+    "category": "장소·여행"
+  },
+  {
+    "id": "w-depaato",
+    "japanese": "デパート",
+    "kanaReading": "デパート",
+    "meaning": "백화점",
+    "partOfSpeech": "noun",
+    "category": "장소·여행"
+  },
+  {
+    "id": "w-josei",
+    "japanese": "女性",
+    "kanaReading": "じょせい",
+    "meaning": "여성",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-keisatsukan",
+    "japanese": "警察官",
+    "kanaReading": "けいさつかん",
+    "meaning": "경찰관",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-soko",
+    "japanese": "そこ",
+    "kanaReading": "そこ",
+    "meaning": "거기",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-docchi",
+    "japanese": "どっち",
+    "kanaReading": "どっち",
+    "meaning": "어느 쪽",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-mada",
+    "japanese": "まだ",
+    "kanaReading": "まだ",
+    "meaning": "아직",
+    "partOfSpeech": "adverb",
+    "category": "기타"
+  },
+  {
+    "id": "w-tabun",
+    "japanese": "多分",
+    "kanaReading": "たぶん",
+    "meaning": "아마도",
+    "partOfSpeech": "adverb",
+    "category": "기타"
+  },
+  {
+    "id": "w-ryokou",
+    "japanese": "旅行",
+    "kanaReading": "りょこう",
+    "meaning": "여행",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-shiken",
+    "japanese": "試験",
+    "kanaReading": "しけん",
+    "meaning": "시험",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-tokoro",
+    "japanese": "ところ",
+    "kanaReading": "ところ",
+    "meaning": "곳",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-naka",
+    "japanese": "中",
+    "kanaReading": "なか",
+    "meaning": "안, 가운데",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  },
+  {
+    "id": "w-yoko",
+    "japanese": "横",
+    "kanaReading": "よこ",
+    "meaning": "옆, 가로",
+    "partOfSpeech": "noun",
+    "category": "기타"
+  }
+]

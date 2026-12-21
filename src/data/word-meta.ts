@@ -1,4 +1,6 @@
+// 단어 읽기·품사·예문 메타데이터를 보강하는 모듈
 import type { PartOfSpeech, Word, WordExample, WordSeed } from '../types/index.ts';
+import { EXPANDED_AI_DRAFT_EXAMPLES } from './example-drafts/index.ts';
 
 const KANA_TOKENS: Record<string, string> = {
   a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お',
@@ -141,6 +143,7 @@ function getPartOfSpeech(word: WordSeed): PartOfSpeech {
   return 'noun';
 }
 
+// 기존 AI 번역·역번역 검토를 마친 88개 예문
 const AI_DRAFT_EXAMPLES: Record<string, WordExample[]> = {
   'w-ohayou-gozaimasu': [{ japanese: 'おはようございます。今日はいい天気ですね。', korean: '좋은 아침이에요. 오늘은 날씨가 좋네요.' }],
   'w-konnichiwa': [{ japanese: 'こんにちは、ミニさん。', korean: '안녕하세요, 미니 씨.' }],
@@ -234,7 +237,12 @@ const AI_DRAFT_EXAMPLES: Record<string, WordExample[]> = {
 
 export function enrichWords(seeds: WordSeed[]): Word[] {
   const enriched = seeds.map((seed): Word => {
-    const examples = seed.examples ?? AI_DRAFT_EXAMPLES[seed.id] ?? [];
+    const reviewedExamples = AI_DRAFT_EXAMPLES[seed.id]?.map((example) => ({
+      ...example,
+      reviewStatus: 'ai_reviewed' as const,
+    })) ?? [];
+    const draftExamples = EXPANDED_AI_DRAFT_EXAMPLES[seed.id] ?? [];
+    const examples = seed.examples ?? [...reviewedExamples, ...draftExamples];
     return {
       ...seed,
       kanaReading: seed.kanaReading ?? getKanaReading(seed),

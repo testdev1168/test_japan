@@ -22,11 +22,26 @@ test('번역 비교는 숫자·의문·엔진 불일치를 찾는다', () => {
   assert.ok(ruleIds.includes('translation_engine_conflict'));
 });
 
+test('숫자 검사는 한자 숫자와 아라비아 숫자를 비교하고 고유어 수사는 오탐하지 않는다', () => {
+  const numeric = (source: string, translated: string, back: string) => compareTranslation(source, translated, '', back)
+    .findings.some((item) => item.ruleId === 'translation_number_mismatch');
+  assert.equal(numeric('八時に起きます。', '8시에 일어납니다.', '八時に起きます。'), false);
+  assert.equal(numeric('千二百円です。', '1,200원입니다.', '千二百円です。'), false);
+  assert.equal(numeric('みかんを三つ食べました。', '귤 세 개를 먹었어요.', 'みかんを三つ食べました。'), false);
+  assert.equal(numeric('一人います。', '한 명 있습니다.', '一人います。'), false);
+  assert.equal(numeric('八時に起きます。', '9시에 일어납니다.', '八時に起きます。'), true);
+  assert.equal(numeric('八時に起きます。', '8시에 일어납니다.', '九時に起きます。'), true);
+});
+
 test('すみません는 부정문으로 오탐하지 않고 실제 부정은 검사한다', () => {
   const apology = compareTranslation('すみません、トイレはどこですか。', '실례합니다, 화장실은 어디인가요?', '', 'すみません、トイレはどこですか。');
   assert.equal(apology.findings.some((item) => item.ruleId === 'translation_negation_mismatch'), false);
   const negation = compareTranslation('お金がありません。', '돈이 있습니다.', '', 'お金があります。');
   assert.equal(negation.findings.some((item) => item.ruleId === 'translation_negation_mismatch'), true);
+  const lexicalAdjective = compareTranslation('あそこで遊ぶのは危ないです。', '저기서 노는 것은 위험합니다.', '', 'あそこで遊ぶのは危ないです。');
+  assert.equal(lexicalAdjective.findings.some((item) => item.ruleId === 'translation_negation_mismatch'), false);
+  const koreanNegation = compareTranslation('全然わかりません。', '전혀 모르겠습니다.', '', '全然わかりません。');
+  assert.equal(koreanNegation.findings.some((item) => item.ruleId === 'translation_negation_mismatch'), false);
 });
 
 test('예문 검사는 대상 단어와 번역 증거를 확인한다', () => {
@@ -97,10 +112,10 @@ test('가나 전용 표기는 동음이의어를 유지하고 통과한 읽기�
   assert.deepEqual(result.proposedReadings, ['ラーメン']);
 });
 
-test('AI 직접 검토는 88개 예문 전체의 번역·역번역과 비교 판정을 포함한다', async () => {
+test('AI 보조 검토는 453개 예문 전체의 번역·역번역과 비교 판정을 포함한다', async () => {
   const rows = parseCsv(await readFile(new URL('../reports/ai-translations.csv', import.meta.url), 'utf8'));
   const expectedIds = ALL_WORDS.flatMap((word) => word.examples.map((_, index) => `${word.id}:example:${index}`));
-  assert.equal(expectedIds.length, 88);
+  assert.equal(expectedIds.length, 453);
   assert.equal(rows.length, expectedIds.length);
   assert.deepEqual(new Set(rows.map((row) => row.item_id)), new Set(expectedIds));
   for (const row of rows) {
@@ -112,7 +127,7 @@ test('AI 직접 검토는 88개 예문 전체의 번역·역번역과 비교 판
     assert.ok(['aligned', 'corrected', 'review_needed'].includes(row.ai_review_status), row.item_id);
     if (row.ai_review_status !== 'aligned') assert.ok(row.ai_review_note, row.item_id);
   }
-  assert.equal(rows.filter((row) => row.ai_review_status === 'corrected').length, 9);
+  assert.equal(rows.filter((row) => row.ai_review_status === 'corrected').length, 25);
   assert.match(rows.find((row) => row.item_id === 'w-ganbatte:example:0')?.ai_review_note ?? '', /자연스러운 요청 표현/);
 });
 

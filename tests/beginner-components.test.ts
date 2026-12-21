@@ -1,3 +1,4 @@
+// 입문자용 발음 설정과 스피커 버튼 화면을 검증하는 테스트
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
@@ -14,9 +15,10 @@ test('발음 설정·치트시트·활용 힌트가 화면에 반영되고 퀴�
   });
   context.after(() => server.close());
 
-  const [studyModule, practiceModule, cheatSheetModule, dataModule, progressModule] = await Promise.all([
+  const [studyModule, practiceModule, feedbackModule, cheatSheetModule, dataModule, progressModule] = await Promise.all([
     server.ssrLoadModule('/src/components/practice/WordStudySession.tsx'),
     server.ssrLoadModule('/src/components/practice/PracticeSession.tsx'),
+    server.ssrLoadModule('/src/components/practice/AnswerFeedback.tsx'),
     server.ssrLoadModule('/src/components/kana/PronunciationCheatSheet.tsx'),
     server.ssrLoadModule('/src/data/index.ts'),
     server.ssrLoadModule('/src/utils/storage.ts'),
@@ -45,6 +47,8 @@ test('발음 설정·치트시트·활용 힌트가 화면에 반영되고 퀴�
   assert.ok(visibleStudy.includes('aria-checked="true"'));
   assert.ok(visibleStudy.includes('활용 힌트'));
   assert.ok(visibleStudy.includes('食べます'));
+  assert.ok(visibleStudy.includes('스피커 버튼으로 발음 듣기'));
+  assert.ok(!visibleStudy.includes('Space: 발음 듣기'));
 
   const hiddenStudy = normalizeHtml(renderToString(createElement(studyModule.WordStudySession, {
     ...studyProps,
@@ -98,4 +102,24 @@ test('발음 설정·치트시트·활용 힌트가 화면에 반영되고 퀴�
   })));
   assert.ok(!reverse.includes(word.kanaReading));
   assert.ok(!reverse.includes(word.reading));
+  assert.ok(multipleChoice.includes('Space: 정답 보기'));
+
+  const listening = normalizeHtml(renderToString(createElement(practiceModule.PracticeSession, {
+    ...practiceProps,
+    questions: [makeQuestion('listening')],
+  })));
+  assert.ok(listening.includes('보통 속도로 듣기'));
+  assert.ok(listening.includes('스피커 버튼으로 발음을 들어보세요'));
+  assert.ok(!listening.includes('Space: 발음'));
+
+  const feedback = normalizeHtml(renderToString(createElement(feedbackModule.AnswerFeedback, {
+    current: makeQuestion('multiple-choice'),
+    currentWord: word,
+    feedback: false,
+    onRate: () => {},
+  })));
+  assert.ok(feedback.includes('보통 속도로 듣기'));
+  assert.ok(feedback.includes('느린 속도로 듣기'));
+  assert.ok(feedback.includes('스피커 버튼으로 발음을 듣거나'));
+  assert.ok(!feedback.includes('Space: 발음 듣기'));
 });

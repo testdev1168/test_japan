@@ -1,4 +1,6 @@
+// 대시보드의 오늘 목표와 학습 시작 카드를 렌더링하는 컴포넌트
 import type { DailyPlan } from '@/types';
+import { getDailyStartState } from '@/utils/daily-plan';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
@@ -15,6 +17,7 @@ export function TodayPlan({ plan, completedCount, dueCount, onStart, onOpenSetti
   const completed = Math.min(completedCount, plan.capacity);
   const percentage = plan.capacity > 0 ? Math.round((completed / plan.capacity) * 100) : 0;
   const remaining = Math.max(0, plan.capacity - completed);
+  const startState = getDailyStartState(plan, dueCount);
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -45,9 +48,9 @@ export function TodayPlan({ plan, completedCount, dueCount, onStart, onOpenSetti
           type="button"
           className="mt-auto w-full bg-coral-ink text-white hover:opacity-90"
           onClick={onStart}
-          disabled={dueCount === 0}
+          disabled={!startState.canStart}
         >
-          {dueCount > 0 ? '지금 복습하기 →' : '복습할 단어가 없어요'}
+          {startState.label}
         </Button>
       </Card>
     </div>

@@ -1,3 +1,4 @@
+// 가나 획순 경로 또는 윤곽 글자를 SVG로 렌더링하는 컴포넌트
 interface StrokeOverlayProps {
   kana: string;
   strokes?: string[];
@@ -31,8 +32,9 @@ export function StrokeOverlay({ kana, strokes, animate = false }: StrokeOverlayP
       ) : (
         <text
           x="50"
-          y="58"
+          y="50"
           textAnchor="middle"
+          dominantBaseline="central"
           fontSize="72"
           fontWeight="700"
           fill="currentColor"

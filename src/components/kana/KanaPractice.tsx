@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import type { KanaScore } from '@/types';
+// 가나 행·글자 선택과 필기 연습 화면을 렌더링하는 컴포넌트
+import { useEffect, useMemo, useState } from 'react';
 import { KANA_ROWS, kanaOfRow, type KanaChar } from '@/data/kana';
-import { useDrawing } from '@/hooks/useDrawing';
-import { evaluateKanaDrawing } from '@/utils/kana-score';
+import { useWritingPractice } from '@/hooks/useWritingPractice';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { WordAudioButtons } from '@/components/words/WordAudioButtons';
 import { StrokeOverlay } from './StrokeOverlay';
+import { WritingCanvas } from './WritingCanvas';
 
 interface KanaPracticeProps {
   chars: KanaChar[];
@@ -17,18 +17,6 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
   const [row, setRow] = useState(KANA_ROWS[0]);
   const [kana, setKana] = useState('');
   const [guideKey, setGuideKey] = useState(0);
-  const [score, setScore] = useState<KanaScore | null>(null);
-  const {
-    canvasRef,
-    strokeCount,
-    pointerType,
-    clear,
-    onPointerDown: startDrawing,
-    onPointerMove,
-    onPointerUp,
-    onPointerCancel,
-  } = useDrawing();
-
   const rowChars = useMemo(() => kanaOfRow(chars, row), [chars, row]);
   const current = rowChars.find((char) => char.kana === kana) ?? rowChars[0];
   const audioWord = useMemo(() => ({
@@ -46,29 +34,27 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
     relatedWordIds: [],
     contentStatus: 'basic' as const,
   }), [current]);
+  const {
+    canvasRef,
+    strokeCount,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+    score,
+    clearScore,
+    reset,
+    scoreDrawing,
+  } = useWritingPractice({
+    kana: current.kana,
+    expectedStrokeCount: current.strokeCount,
+    onRecordPractice,
+  });
 
   useEffect(() => {
-    clear();
-    setScore(null);
-  }, [current.kana, clear]);
-
-  const clearCanvas = () => {
-    clear();
-    setScore(null);
-  };
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    setScore(null);
-    startDrawing(event);
-  };
-
-  const scoreDrawing = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const result = evaluateKanaDrawing(canvas, current.kana, current.strokeCount, strokeCount, pointerType);
-    setScore(result);
-    if (strokeCount > 0) onRecordPractice(result.total);
-  };
+    reset();
+    setGuideKey(0);
+  }, [current.kana, reset]);
 
   return (
     <section className="space-y-6 rounded-card border border-border bg-surface p-4 shadow-card sm:p-6">
@@ -82,7 +68,7 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
           <button
             key={rowName}
             type="button"
-            onClick={() => { setRow(rowName); setKana(''); setScore(null); }}
+            onClick={() => { setRow(rowName); setKana(''); clearScore(); }}
             className={`whitespace-nowrap rounded-button px-3 py-2 text-xs font-bold transition ${row === rowName ? 'bg-accent text-white shadow-sm' : 'border border-border bg-surface text-muted hover:border-accent hover:text-accent'}`}
           >
             {rowName}행
@@ -95,7 +81,7 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
           <button
             key={char.kana}
             type="button"
-            onClick={() => { setKana(char.kana); setScore(null); }}
+            onClick={() => { setKana(char.kana); clearScore(); }}
             aria-pressed={current.kana === char.kana}
             className={`flex h-11 w-11 items-center justify-center rounded-button border font-jp text-lg font-bold transition ${current.kana === char.kana ? 'border-accent bg-accent text-white' : 'border-border bg-surface text-ink hover:border-accent'}`}
           >
@@ -109,7 +95,7 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
           <span className="pointer-events-none absolute left-1/2 top-0 h-full w-px bg-border" />
           <span className="pointer-events-none absolute left-0 top-1/2 h-px w-full bg-border" />
           <span className="pointer-events-none absolute inset-3 border border-dashed border-border" />
-          <StrokeOverlay key={guideKey} kana={current.kana} strokes={current.strokes} animate={guideKey > 0} />
+          <StrokeOverlay key={`${current.kana}-${guideKey}`} kana={current.kana} strokes={current.strokes} animate={guideKey > 0} />
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <Badge tone="accent">권장 {current.strokeCount}획</Badge>
@@ -129,27 +115,20 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
             <p className="text-xs text-muted">현재 {strokeCount}획 그림</p>
           </div>
           <div className="flex gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={clearCanvas}>지우기</Button>
+            <Button type="button" size="sm" variant="outline" onClick={reset}>지우기</Button>
             <Button type="button" size="sm" onClick={scoreDrawing}>채점하기</Button>
           </div>
         </div>
-        <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-card border border-border bg-surface">
-          <span className="pointer-events-none absolute left-1/2 top-0 h-full w-px bg-border" />
-          <span className="pointer-events-none absolute left-0 top-1/2 h-px w-full bg-border" />
-          <span className="pointer-events-none absolute inset-3 border border-dashed border-border" />
-          <StrokeOverlay kana={current.kana} strokes={current.strokes} />
-          <canvas
-            ref={canvasRef}
-            width={600}
-            height={600}
-            className="kana-write-canvas absolute inset-0 h-full w-full touch-none"
-            onPointerDown={handlePointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerCancel}
-            aria-label={`${current.kana} 필기 캔버스`}
-          />
-        </div>
+        <WritingCanvas
+          canvasRef={canvasRef}
+          kana={current.kana}
+          strokes={current.strokes}
+          className="max-w-sm"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+        />
       </div>
 
       {score && (

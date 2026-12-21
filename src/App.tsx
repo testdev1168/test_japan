@@ -1,36 +1,35 @@
+// 앱 화면과 학습 상태 훅을 연결하는 최상위 컴포넌트
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { CurriculumLesson, PracticeMode, UserSettings, Word } from '@/types';
-import { ALL_WORDS, QUIZ_STUDY_SIZE, getWordById, randomWords } from '@/data';
+import type { CurriculumLesson, UserSettings } from '@/types';
+import { ALL_WORDS } from '@/data';
 import {
   buildDailyPlan,
   getCurriculum,
   getLessonById,
   getNextLesson,
 } from '@/data/curriculum';
-import { loadQuizStudyIds, saveQuizStudyIds } from '@/utils/storage';
 import { DashboardView } from '@/components/dashboard/DashboardView';
 import { BottomNav } from '@/components/layout/BottomNav';
-import { isView, type View } from '@/components/layout/menu';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { KanaView } from '@/components/kana/KanaView';
+import { N5HubView } from '@/components/n5/N5HubView';
 import { QuizView } from '@/components/quiz/QuizView';
 import { WordBookView } from '@/components/words/WordBookView';
 import { Onboarding } from '@/components/onboarding/Onboarding';
+import { useHashRoute } from '@/hooks/useHashRoute';
+import { useLearningSession } from '@/hooks/useLearningSession';
+import { useN5Progress } from '@/hooks/useN5Progress';
 import { useProgress } from '@/hooks/useProgress';
+import { useStudyWords } from '@/hooks/useStudyWords';
+import { getLessonStartMode } from '@/utils/daily-plan';
 import { speakJapanese } from '@/utils/tts';
 
-const viewFromHash = (): View => {
-  const hash = window.location.hash.replace(/^#\/?/, '');
-  return isView(hash) ? hash : 'dashboard';
-};
-
 export default function App() {
-  const [view, setView] = useState<View>(viewFromHash);
+  const { view, navigate } = useHashRoute();
+  const { studyWords, rerollStudyWords } = useStudyWords();
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [learningRequest, setLearningRequest] = useState<{ key: number; mode: PracticeMode }>({ key: 0, mode: 'daily' });
-  const [handledLearningRequest, setHandledLearningRequest] = useState(0);
   const {
     progress,
     todayActivity,
@@ -39,40 +38,9 @@ export default function App() {
     saveQuizScore,
     reviewWord,
     updateSettings,
-    completeLesson,
-    recordMemorized,
     recordKanaPractice,
   } = useProgress();
-
-  useEffect(() => {
-    const onHashChange = () => setView(viewFromHash());
-    window.addEventListener('hashchange', onHashChange);
-    if (!window.location.hash) window.history.pushState(null, '', '#/dashboard');
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  const navigate = useCallback((nextView: View) => {
-    const target = `#/${nextView}`;
-    if (window.location.hash === target) setView(nextView);
-    else window.location.hash = target;
-  }, []);
-
-  const [studyWords, setStudyWords] = useState<Word[]>(() => {
-    const saved = loadQuizStudyIds();
-    if (saved && saved.length > 0) {
-      const restored = saved.map(getWordById).filter((word): word is Word => !!word);
-      if (restored.length > 0) return restored;
-    }
-    return randomWords(QUIZ_STUDY_SIZE);
-  });
-
-  useEffect(() => {
-    saveQuizStudyIds(studyWords.map((word) => word.id));
-  }, [studyWords]);
-
-  const rerollStudyWords = useCallback(() => {
-    setStudyWords(randomWords(QUIZ_STUDY_SIZE));
-  }, []);
+  const { progress: n5Progress, actions: n5Actions } = useN5Progress();
 
   const curriculum = useMemo(() => getCurriculum(progress.settings.goal), [progress.settings.goal]);
   const nextLesson = getNextLesson(curriculum, progress);
@@ -81,32 +49,27 @@ export default function App() {
     () => buildDailyPlan(ALL_WORDS, progress, curriculum, activeLesson),
     [progress, curriculum, activeLesson],
   );
+  const { session, notice, startSession, exitSession, restartSession } = useLearningSession({
+    progress,
+    dailyPlan,
+    lesson: activeLesson,
+  });
 
-  const requestLearning = useCallback((mode: PracticeMode, lessonId?: string) => {
-    if (lessonId) setActiveLessonId(lessonId);
-    setLearningRequest((current) => ({ key: current.key + 1, mode }));
+  useEffect(() => {
+    if (view !== 'quiz') exitSession();
+  }, [view, exitSession]);
+
+  const handleStartDaily = useCallback(() => {
+    startSession('daily');
     navigate('quiz');
-  }, [navigate]);
+  }, [startSession, navigate]);
 
   const handleSelectLesson = useCallback((lesson: CurriculumLesson) => {
+    const selectedPlan = buildDailyPlan(ALL_WORDS, progress, curriculum, lesson);
     setActiveLessonId(lesson.id);
+    startSession(getLessonStartMode(lesson, progress), { lesson, dailyPlan: selectedPlan });
     navigate('quiz');
-  }, [navigate]);
-
-  const handleToggleMemorized = useCallback((wordId: string) => {
-    const isMemorized = progress.memorizedWordIds.includes(wordId);
-    toggleMemorized(wordId);
-    recordMemorized(isMemorized ? -1 : 1);
-  }, [progress.memorizedWordIds, toggleMemorized, recordMemorized]);
-
-  const handleCompleteLesson = useCallback((lessonId: string) => {
-    completeLesson(lessonId);
-    if (activeLessonId === lessonId) setActiveLessonId(null);
-  }, [activeLessonId, completeLesson]);
-
-  const handleStartHandled = useCallback(() => {
-    setHandledLearningRequest(learningRequest.key);
-  }, [learningRequest.key]);
+  }, [progress, curriculum, startSession, navigate]);
 
   const handleSettingsSave = useCallback((settings: UserSettings) => {
     updateSettings(settings);
@@ -128,7 +91,7 @@ export default function App() {
       <TopBar current={view} onOpenSettings={() => setSettingsOpen(true)} />
 
       <main className="lg:pl-64">
-        <div className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-6 lg:pb-10 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1200px] px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom,0px))] pt-6 lg:pb-10 lg:pt-8">
           {view === 'dashboard' && (
             <DashboardView
               progress={progress}
@@ -136,16 +99,17 @@ export default function App() {
               curriculum={curriculum}
               dailyPlan={dailyPlan}
               onSelectLesson={handleSelectLesson}
-              onStartDaily={() => requestLearning('daily', dailyPlan.lesson?.id)}
+              onStartDaily={handleStartDaily}
               onOpenSettings={() => setSettingsOpen(true)}
               onShowKoreanReadingChange={handleShowKoreanReadingChange}
             />
           )}
+          {view === 'n5' && <N5HubView progress={n5Progress} actions={n5Actions} />}
           {view === 'words' && (
             <WordBookView
               progress={progress}
               initialCategory={null}
-              onToggleMemorized={handleToggleMemorized}
+              onToggleMemorized={toggleMemorized}
               onToggleFavorite={toggleFavorite}
               onSpeak={speakJapanese}
               onShowKoreanReadingChange={handleShowKoreanReadingChange}
@@ -157,15 +121,16 @@ export default function App() {
               dailyPlan={dailyPlan}
               activeLesson={activeLesson}
               studyWords={studyWords}
+              session={session}
+              notice={notice}
+              onStartSession={startSession}
+              onExitSession={exitSession}
+              onRestartSession={restartSession}
               onReroll={rerollStudyWords}
               onReviewWord={reviewWord}
               onToggleFavorite={toggleFavorite}
               onRecordKanaPractice={recordKanaPractice}
-              onCompleteLesson={handleCompleteLesson}
               onSaveQuizScore={saveQuizScore}
-              startRequest={learningRequest.key === handledLearningRequest ? 0 : learningRequest.key}
-              startMode={learningRequest.mode}
-              onStartHandled={handleStartHandled}
               onShowKoreanReadingChange={handleShowKoreanReadingChange}
             />
           )}

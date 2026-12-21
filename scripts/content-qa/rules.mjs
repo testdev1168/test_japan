@@ -1,3 +1,5 @@
+import { sameNumbers } from './numbers.mjs';
+
 export function normalizeText(value) {
   return String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '');
 }
@@ -25,25 +27,13 @@ export function textSimilarity(left, right) {
   return (2 * intersection) / (a.length + b.length - 2);
 }
 
-function numbersIn(value) {
-  return (String(value ?? '').normalize('NFKC').match(/\d+(?:[.,]\d+)?/g) ?? [])
-    .map((number) => number.replace(/,/g, ''))
-    .sort();
-}
-
-function sameNumbers(left, right) {
-  const a = numbersIn(left);
-  const b = numbersIn(right);
-  return a.length === b.length && a.every((number, index) => number === b[index]);
-}
-
 function hasJapaneseNegation(value) {
-  const text = String(value ?? '').replace(/すみません/g, '');
+  const text = String(value ?? '').replace(/すみません|危ない|つまらない|もったいない/g, '');
   return /(ない|なかった|ません|ませんでした|ずに)/.test(text);
 }
 
 function hasKoreanNegation(value) {
-  return /(않|못|없|지\s*않)/.test(String(value ?? ''));
+  return /(않|못|없|모르|아니|지\s*않)/.test(String(value ?? ''));
 }
 
 function hasJapaneseQuestion(value) {
