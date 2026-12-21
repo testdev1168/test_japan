@@ -73,7 +73,7 @@ export function RoadmapList({ curriculum, progress, onSelectLesson }: RoadmapLis
                     variant={complete ? 'outline' : 'accent'}
                     disabled={locked}
                     onClick={() => onSelectLesson(lesson)}
-                    className={current && correctWords > 0 ? 'bg-coral text-white' : ''}
+                    className={current && correctWords > 0 ? 'bg-coral-ink text-white' : ''}
                   >
                     {locked ? '대기 중' : complete ? '복습하기' : correctWords > 0 ? '이어하기' : '학습 시작'}
                   </Button>

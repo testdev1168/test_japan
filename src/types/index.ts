@@ -155,6 +155,7 @@ export interface DailyPlan {
 }
 
 export type PracticeMode =
+  | 'study'
   | 'daily'
   | 'multiple-choice'
   | 'reverse'

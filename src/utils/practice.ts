@@ -159,6 +159,7 @@ export function createPracticeQuestions(
   words: Word[],
   pool: Word[],
 ): PracticeQuestion[] {
+  if (mode === 'study') return [];
   const rotatingKinds: QuestionKind[] = ['multiple-choice', 'reverse', 'listening', 'typing', 'cloze'];
   const source = mode === 'cloze' ? words.filter((word) => !!getClozeExample(word)) : words;
 

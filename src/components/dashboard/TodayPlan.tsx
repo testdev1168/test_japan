@@ -38,12 +38,12 @@ export function TodayPlan({ plan, completedCount, dueCount, onStart, onOpenSetti
       </Card>
 
       <Card className="flex flex-col border-coral/20 bg-coral/5 p-5">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-coral"><span>♥</span> 복습 대기</h2>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-coral-ink"><span>♥</span> 복습 대기</h2>
         <p className="mt-4 text-3xl font-extrabold text-ink">복습 {dueCount}개 <span className="text-coral">⚡</span></p>
         <p className="mt-1 text-sm text-muted">망각곡선 기반 맞춤 복습</p>
         <Button
           type="button"
-          className="mt-auto w-full bg-coral text-white hover:opacity-90"
+          className="mt-auto w-full bg-coral-ink text-white hover:opacity-90"
           onClick={onStart}
           disabled={dueCount === 0}
         >

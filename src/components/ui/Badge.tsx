@@ -13,7 +13,7 @@ const toneClasses: Record<Tone, string> = {
   success: 'bg-success/10 text-success',
   danger: 'bg-danger/10 text-danger',
   muted: 'bg-brand/5 text-muted',
-  coral: 'bg-coral/10 text-coral',
+  coral: 'bg-coral/10 text-coral-ink',
   warning: 'bg-warning/10 text-warning',
   lavender: 'bg-lavender/10 text-lavender',
 };

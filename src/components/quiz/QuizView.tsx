@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PracticeSession } from '@/components/practice/PracticeSession';
+import { WordStudySession } from '@/components/practice/WordStudySession';
 import { QuizStudy } from './QuizStudy';
 
 interface QuizViewProps {
@@ -26,6 +27,8 @@ interface QuizViewProps {
   studyWords: Word[];
   onReroll: () => void;
   onReviewWord: (wordId: string, rating: ReviewRating, lesson?: CurriculumLesson) => UserProgress;
+  onToggleFavorite: (wordId: string) => void;
+  onRecordKanaPractice: (score: number) => void;
   onCompleteLesson: (lessonId: string) => void;
   onSaveQuizScore: (correctCount: number) => void;
   startRequest: number;
@@ -38,10 +41,12 @@ interface ActiveSession {
   mode: PracticeMode;
   title: string;
   questions: PracticeQuestion[];
+  words?: Word[];
   lesson?: CurriculumLesson;
 }
 
 const MODE_DETAILS: Array<{ mode: PracticeMode; icon: string; title: string; description: string }> = [
+  { mode: 'study', icon: '🃏', title: '단어 카드 · 쓰기', description: '단어 카드와 가나 쓰기, SRS 평가로 학습해요.' },
   { mode: 'multiple-choice', icon: '🔤', title: '단어 퀴즈', description: '일본어 단어를 보고 뜻을 골라요.' },
   { mode: 'reverse', icon: '↔️', title: '뜻 → 일본어', description: '한국어 뜻을 보고 일본어를 골라요.' },
   { mode: 'listening', icon: '🎧', title: '듣기', description: '발음을 듣고 뜻을 선택해요.' },
@@ -62,6 +67,8 @@ export function QuizView({
   studyWords,
   onReroll,
   onReviewWord,
+  onToggleFavorite,
+  onRecordKanaPractice,
   onCompleteLesson,
   onSaveQuizScore,
   startRequest,
@@ -78,6 +85,27 @@ export function QuizView({
 
   const startSession = (mode: PracticeMode) => {
     setNotice('');
+    if (mode === 'study') {
+      const words = uniqueWords([
+        ...getDueWords(ALL_WORDS, progress.wordProgress),
+        ...getLessonWords(lesson),
+        ...randomWords(20),
+      ]).slice(0, 10);
+      if (words.length === 0) {
+        setNotice('학습할 단어가 없어요. 학습 설정을 변경해 보세요.');
+        return;
+      }
+      sessionKey.current += 1;
+      setSession({
+        key: sessionKey.current,
+        mode,
+        title: '단어 카드 · 쓰기',
+        questions: [],
+        words,
+        lesson: lesson ?? undefined,
+      });
+      return;
+    }
     let source: Word[];
     if (mode === 'daily') source = dailyPlan.words;
     else if (mode === 'mistakes') {
@@ -130,11 +158,32 @@ export function QuizView({
     }
   }, [startRequest]);
 
+  const reviewAnswer = (wordId: string, rating: ReviewRating, lesson?: CurriculumLesson) => {
+    const next = onReviewWord(wordId, rating, lesson);
+    if (lesson && next.completedLessonIds.includes(lesson.id) && !progress.completedLessonIds.includes(lesson.id)) {
+      onCompleteLesson(lesson.id);
+    }
+  };
+
   const completeSession = (results: PracticeResult[]) => {
     if (!session) return;
     const correctCount = results.filter((result) => result.correct).length;
     onSaveQuizScore(correctCount);
   };
+
+  if (session?.mode === 'study') {
+    return (
+      <WordStudySession
+        key={session.key}
+        words={session.words ?? []}
+        progress={progress}
+        onRate={(wordId, rating) => reviewAnswer(wordId, rating, session.lesson)}
+        onToggleFavorite={onToggleFavorite}
+        onRecordKanaPractice={onRecordKanaPractice}
+        onExit={() => setSession(null)}
+      />
+    );
+  }
 
   if (session) {
     return (
@@ -143,12 +192,7 @@ export function QuizView({
         title={session.title}
         questions={session.questions}
         progress={progress}
-        onAnswer={(wordId, _correct, rating) => {
-          const next = onReviewWord(wordId, rating, session.lesson);
-          if (session.lesson && next.completedLessonIds.includes(session.lesson.id) && !progress.completedLessonIds.includes(session.lesson.id)) {
-            onCompleteLesson(session.lesson.id);
-          }
-        }}
+        onAnswer={(wordId, _correct, rating) => reviewAnswer(wordId, rating, session.lesson)}
         onExit={() => setSession(null)}
         onRestart={() => {
           sessionKey.current += 1;

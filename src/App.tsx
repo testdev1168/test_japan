@@ -153,6 +153,8 @@ export default function App() {
               studyWords={studyWords}
               onReroll={rerollStudyWords}
               onReviewWord={reviewWord}
+              onToggleFavorite={toggleFavorite}
+              onRecordKanaPractice={recordKanaPractice}
               onCompleteLesson={handleCompleteLesson}
               onSaveQuizScore={saveQuizScore}
               startRequest={learningRequest.key === handledLearningRequest ? 0 : learningRequest.key}

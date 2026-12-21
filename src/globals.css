@@ -7,12 +7,13 @@
   --color-brand: #2b3a67;
   --color-accent: #2b3a67;
   --color-coral: #f26a63;
-  --color-success: #3e9b77;
-  --color-danger: #d95f59;
-  --color-warning: #c8922e;
-  --color-lavender: #7c83fd;
+  --color-coral-ink: #ad403c;
+  --color-success: #237a57;
+  --color-danger: #ad403c;
+  --color-warning: #8a5a00;
+  --color-lavender: #5b5fc7;
   --color-ink: #292f45;
-  --color-muted: #7a7f87;
+  --color-muted: #686d75;
 
   --font-sans: "Pretendard", "Noto Sans KR", system-ui, -apple-system, sans-serif;
   --font-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
