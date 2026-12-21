@@ -28,6 +28,19 @@ test('주요 단어의 가나 읽기를 정확히 변환한다', () => {
   assert.equal(ALL_WORDS.find((word) => word.id === 'w-daisuki')?.partOfSpeech, 'na-adjective');
 });
 
+test('AI 번역 검토로 확인한 한국어 예문을 수정한다', () => {
+  const examples = Object.fromEntries(ALL_WORDS.map((word) => [word.id, word.examples[0]?.korean]));
+  assert.equal(examples['w-ohayou-gozaimasu'], '좋은 아침이에요. 오늘은 날씨가 좋네요.');
+  assert.equal(examples['w-konnichiwa'], '안녕하세요, 미니 씨.');
+  assert.equal(examples['w-konbanwa'], '좋은 저녁이에요. 푹 쉬세요.');
+  assert.equal(examples['w-arigatou'], '고마워, 도움이 됐어.');
+  assert.equal(examples['w-ganbatte'], '시험 잘 보세요. 힘내세요.');
+  assert.equal(examples['w-tadaima'], '다녀왔습니다. 오늘은 피곤했어.');
+  assert.equal(examples['w-okaerinasai'], '어서 들어오세요. 늦었네.');
+  assert.equal(examples['w-wakaru'], '일본어를 이해하다.');
+  assert.equal(examples['w-suru'], '뭐 해?');
+});
+
 test('확장 콘텐츠의 예문은 빈칸 문제로 사용할 수 있다', () => {
   const enriched = ALL_WORDS.filter((word) => word.contentStatus === 'enriched');
   assert.ok(enriched.length >= 80);

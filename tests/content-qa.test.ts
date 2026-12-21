@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseCsv, toCsv } from '../scripts/content-qa/csv.mjs';
 import { entriesForWord, loadDictionaryEntries } from '../scripts/content-qa/dictionary.mjs';
 import { compareTranslation, inspectExample, inspectReading, textSimilarity } from '../scripts/content-qa/rules.mjs';
 import { makeWord } from './helpers.ts';
+import { ALL_WORDS } from '../src/data/index.ts';
 
 test('문자 유사도는 동일한 문장과 다른 문장을 구분한다', () => {
   assert.equal(textSimilarity('学校に行く。', '学校に行く。'), 1);
@@ -19,6 +20,13 @@ test('번역 비교는 숫자·의문·엔진 불일치를 찾는다', () => {
   assert.ok(ruleIds.includes('translation_number_mismatch'));
   assert.ok(ruleIds.includes('translation_question_mismatch'));
   assert.ok(ruleIds.includes('translation_engine_conflict'));
+});
+
+test('すみません는 부정문으로 오탐하지 않고 실제 부정은 검사한다', () => {
+  const apology = compareTranslation('すみません、トイレはどこですか。', '실례합니다, 화장실은 어디인가요?', '', 'すみません、トイレはどこですか。');
+  assert.equal(apology.findings.some((item) => item.ruleId === 'translation_negation_mismatch'), false);
+  const negation = compareTranslation('お金がありません。', '돈이 있습니다.', '', 'お金があります。');
+  assert.equal(negation.findings.some((item) => item.ruleId === 'translation_negation_mismatch'), true);
 });
 
 test('예문 검사는 대상 단어와 번역 증거를 확인한다', () => {
@@ -87,6 +95,25 @@ test('가나 전용 표기는 동음이의어를 유지하고 통과한 읽기�
   const result = inspectReading(word, entries);
   assert.equal(result.status, 'dictionary_checked');
   assert.deepEqual(result.proposedReadings, ['ラーメン']);
+});
+
+test('AI 직접 검토는 88개 예문 전체의 번역·역번역과 비교 판정을 포함한다', async () => {
+  const rows = parseCsv(await readFile(new URL('../reports/ai-translations.csv', import.meta.url), 'utf8'));
+  const expectedIds = ALL_WORDS.flatMap((word) => word.examples.map((_, index) => `${word.id}:example:${index}`));
+  assert.equal(expectedIds.length, 88);
+  assert.equal(rows.length, expectedIds.length);
+  assert.deepEqual(new Set(rows.map((row) => row.item_id)), new Set(expectedIds));
+  for (const row of rows) {
+    assert.equal(row.provider, 'AI_DIRECT', row.item_id);
+    assert.ok(row.engine_a, row.item_id);
+    assert.ok(row.back_translation, row.item_id);
+    assert.equal(row.engine_b, '', row.item_id);
+    assert.equal(row.error, '', row.item_id);
+    assert.ok(['aligned', 'corrected', 'review_needed'].includes(row.ai_review_status), row.item_id);
+    if (row.ai_review_status !== 'aligned') assert.ok(row.ai_review_note, row.item_id);
+  }
+  assert.equal(rows.filter((row) => row.ai_review_status === 'corrected').length, 9);
+  assert.match(rows.find((row) => row.item_id === 'w-ganbatte:example:0')?.ai_review_note ?? '', /자연스러운 요청 표현/);
 });
 
 test('CSV는 쉼표·따옴표·줄바꿈을 왕복 변환한다', () => {

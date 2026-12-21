@@ -38,7 +38,8 @@ function sameNumbers(left, right) {
 }
 
 function hasJapaneseNegation(value) {
-  return /(ない|なかった|ません|ませんでした|ずに)/.test(String(value ?? ''));
+  const text = String(value ?? '').replace(/すみません/g, '');
+  return /(ない|なかった|ません|ませんでした|ずに)/.test(text);
 }
 
 function hasKoreanNegation(value) {

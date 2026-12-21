@@ -83,6 +83,7 @@ export function WordDetail({
                   <p className="mt-1 text-sm text-muted">{example.korean}</p>
                 </div>
               ))}
+              <p className="text-xs leading-5 text-muted">AI 직접 번역·역번역과 규칙 검사를 마쳤지만 원어민 검수는 아직 필요해요.</p>
             </div>
           ) : (
             <p className="mt-2 rounded-card bg-background p-4 text-sm leading-6 text-muted">아직 AI 예문 초안이 없는 단어예요. 읽기와 예문은 사전·번역기·규칙 검사로 검토 중입니다.</p>

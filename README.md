@@ -39,18 +39,19 @@ npm run convert:words
 
 ```bash
 npm run qa:content                 # JMdict 읽기·품사 대조와 규칙 검사
-npm run qa:translate -- --limit=10 # 제한된 번역·역번역 샘플
+npm run qa:content:ai              # AI 직접 검토한 예문 88개 전체 대조
+npm run qa:translate -- --limit=10 # 선택: MyMemory 번역·역번역 샘플
 npm run qa:content -- --translations=reports/translations.csv
 ```
 
-JMdict는 무시되는 `.cache` 디렉터리에 내려받고 리포트에 출처 URL과 SHA-256을 기록합니다. 번역기는 MyMemory 익명 한도 안에서 기본 10문장, 최대 25문장만 처리합니다. 전체 대량 번역은 제공자 할당량과 약관을 확인한 뒤 별도로 실행해야 합니다.
+JMdict는 무시되는 `.cache` 디렉터리에 내려받고 리포트에 출처 URL과 SHA-256을 기록합니다. `qa:content:ai`는 `reports/ai-translations.csv`의 AI 직접 번역·역번역과 기존 한국어 번역 비교 판정을 사용합니다. 이는 Google·Papago·MyMemory 결과가 아니며 사람 검수도 아닙니다. MyMemory 샘플은 익명 한도 안에서 기본 10문장, 최대 25문장만 처리하며 AI 직접 검토 파일과 분리해 보관합니다.
 
 결과는 `reports/content-review.csv`와 JSON 파일로 생성됩니다. `dictionary_checked`, `machine_checked`, `review_needed`, `conflict` 상태를 구분하며 자동 스크립트는 `verified`를 부여하지 않습니다. 자세한 상태 정의와 출처는 `reports/README.md`와 `scripts/content-qa/SOURCES.md`에 있습니다.
 
 ## 콘텐츠 참고사항
 
 - 가나 읽기는 원문의 가나 표기를 우선 사용하고, 한자가 포함된 단어는 기존 로마자를 변환해 제공합니다.
-- 예문 88개는 AI 생성 초안이며 `AI 예문 초안`으로 표시하고 나머지는 `기본 콘텐츠`로 표시합니다. 자동 파이프라인은 사람 검수 상태(`verified`)를 부여하지 않습니다.
+- 예문 88개는 AI 생성 초안이며 `AI 예문 초안`으로 표시하고 나머지는 `기본 콘텐츠`로 표시합니다. AI 직접 번역·역번역과 규칙 검사를 마쳤지만 원어민 검수는 아직 필요하며, 자동 파이프라인은 사람 검수 상태(`verified`)를 부여하지 않습니다.
 - 음성은 기본적으로 브라우저의 일본어 TTS를 사용합니다. `Word.audioUrl`에 라이선스가 확인된 음원 파일을 연결하면 해당 파일을 보통·느린 속도로 재생합니다.
 - 필기 채점은 글자 윤곽 포함도, 위치 정확도, 획 수 일치도를 사용합니다. 검증된 획순 SVG가 있는 글자는 경로 애니메이션을 사용하고, 없는 글자는 윤곽 애니메이션을 제공합니다.
 

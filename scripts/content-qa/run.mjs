@@ -22,6 +22,8 @@ async function loadTranslations(filePath) {
     backTranslation: row.back_translation ?? '',
     provider: row.provider ?? '',
     error: row.error ?? '',
+    aiReviewStatus: row.ai_review_status ?? '',
+    aiReviewNote: row.ai_review_note ?? '',
   }]));
 }
 
@@ -77,7 +79,19 @@ for (const word of ALL_WORDS) {
     const translation = translations.get(itemId);
     const result = inspectExample(word, example, translation);
     const findings = [...result.findings];
+    if (translation?.provider === 'AI_DIRECT') {
+      if (!['aligned', 'corrected', 'review_needed'].includes(translation.aiReviewStatus)) {
+        findings.push({ ruleId: 'current_translation_review_missing', severity: 'warning', message: 'AI 직접 번역과 기존 한국어 번역의 비교 판정이 없습니다.' });
+      } else if (translation.aiReviewStatus === 'corrected') {
+        findings.push({ ruleId: 'current_translation_corrected', severity: 'info', message: translation.aiReviewNote || '기존 한국어 번역을 AI 검토 결과에 맞춰 수정했습니다.' });
+      } else if (translation.aiReviewStatus === 'review_needed') {
+        findings.push({ ruleId: 'current_translation_review_needed', severity: 'warning', message: translation.aiReviewNote || '기존 한국어 번역은 추가 검토가 필요합니다.' });
+      }
+    }
     if (translation?.error) findings.push({ ruleId: 'translation_provider_error', severity: 'warning', message: translation.error });
+    const hasError = findings.some((item) => item.severity === 'error');
+    const hasWarning = findings.some((item) => item.severity === 'warning');
+    const status = hasError ? 'conflict' : hasWarning ? 'review_needed' : 'machine_checked';
     rows.push({
       itemId,
       itemType: 'example',
@@ -86,7 +100,7 @@ for (const word of ALL_WORDS) {
       field: `examples[${index}]`,
       currentValue: `${example.japanese} | ${example.korean}`,
       proposedValue: translation?.engineA ?? '',
-      status: translation?.error ? 'review_needed' : result.status,
+      status,
       severity: highestSeverity(findings),
       ruleIds: [...new Set(findings.map((item) => item.ruleId))].join(' '),
       dictionaryEntryIds: '',
@@ -95,6 +109,8 @@ for (const word of ALL_WORDS) {
       engineB: translation?.engineB ?? '',
       backTranslation: translation?.backTranslation ?? '',
       provider: translation?.provider ?? '',
+      aiReviewStatus: translation?.aiReviewStatus ?? '',
+      aiReviewNote: translation?.aiReviewNote ?? '',
       notes: findings.map((item) => item.message).join(' '),
       findings,
       metrics: result.metrics,
@@ -121,6 +137,13 @@ for (const row of rows) {
   }
 }
 
+const aiReviewStatusCounts = {};
+for (const translation of translations.values()) {
+  if (translation.provider !== 'AI_DIRECT') continue;
+  const key = translation.aiReviewStatus || 'missing';
+  aiReviewStatusCounts[key] = (aiReviewStatusCounts[key] ?? 0) + 1;
+}
+
 const summary = {
   generatedAt: new Date().toISOString(),
   totalWords: ALL_WORDS.length,
@@ -134,12 +157,13 @@ const summary = {
   },
   statusCounts,
   ruleCounts,
+  aiReviewStatusCounts,
 };
 
 const csvHeader = [
   'item_id', 'item_type', 'word_id', 'japanese', 'field', 'current_value', 'proposed_value',
   'status', 'severity', 'rule_ids', 'dictionary_entry_ids', 'pos_codes',
-  'engine_a', 'engine_b', 'back_translation', 'provider', 'notes',
+  'engine_a', 'engine_b', 'back_translation', 'provider', 'ai_review_status', 'ai_review_note', 'notes',
 ];
 const csvRows = rows.map((row) => ({
   item_id: row.itemId,
@@ -158,6 +182,8 @@ const csvRows = rows.map((row) => ({
   engine_b: row.engineB,
   back_translation: row.backTranslation,
   provider: row.provider,
+  ai_review_status: row.aiReviewStatus,
+  ai_review_note: row.aiReviewNote,
   notes: row.notes,
 }));
 const csv = toCsv(csvRows, csvHeader);
