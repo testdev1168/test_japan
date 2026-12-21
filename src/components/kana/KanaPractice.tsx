@@ -142,7 +142,7 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
             ref={canvasRef}
             width={600}
             height={600}
-            className="absolute inset-0 h-full w-full touch-none"
+            className="kana-write-canvas absolute inset-0 h-full w-full touch-none"
             onPointerDown={handlePointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

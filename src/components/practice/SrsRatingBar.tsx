@@ -22,7 +22,10 @@ const RATINGS: Array<{
 
 export function SrsRatingBar({ progress, onRate, fixed = false, className = '' }: SrsRatingBarProps) {
   return (
-    <div className={`${fixed ? 'fixed inset-x-0 bottom-16 z-30 border-t border-border bg-surface/95 px-3 py-3 backdrop-blur lg:bottom-0' : 'w-full'} ${className}`}>
+    <div
+      className={`${fixed ? 'fixed inset-x-0 bottom-16 z-30 border-t border-border bg-surface/95 px-3 py-3 backdrop-blur lg:bottom-0' : 'w-full'} ${className}`}
+      style={fixed ? { paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' } : undefined}
+    >
       <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2" role="group" aria-label="SRS 복습 평가">
         {RATINGS.map((rating) => {
           const interval = getReviewIntervalLabel(progress, rating.id);

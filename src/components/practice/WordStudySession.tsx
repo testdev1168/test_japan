@@ -130,7 +130,10 @@ export function WordStudySession({
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 pb-40">
+    <div
+      className="mx-auto max-w-3xl space-y-4"
+      style={{ paddingBottom: 'calc(10rem + env(safe-area-inset-bottom, 0px))' }}
+    >
       <div>
         <div className="flex items-center justify-between gap-3">
           <Button type="button" variant="ghost" size="sm" onClick={onExit} aria-label="뒤로가기">←</Button>
@@ -223,7 +226,7 @@ export function WordStudySession({
                 ref={canvasRef}
                 width={600}
                 height={600}
-                className="absolute inset-0 h-full w-full touch-none"
+                className="kana-write-canvas absolute inset-0 h-full w-full touch-none"
                 onPointerDown={handlePointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}

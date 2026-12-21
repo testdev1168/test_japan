@@ -41,6 +41,13 @@ body {
   letter-spacing: -0.01em;
 }
 
+.kana-write-canvas {
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 ::selection {
   background: rgb(242 106 99 / 0.2);
 }

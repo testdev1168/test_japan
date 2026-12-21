@@ -61,6 +61,8 @@ test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', asy
     '어려움',
     '좋음',
     '쉬움',
+    'kana-write-canvas',
+    'safe-area-inset-bottom',
     '<canvas',
   ]) {
     assert.ok(studyContent.includes(text), text);
