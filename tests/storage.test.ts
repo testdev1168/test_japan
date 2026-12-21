@@ -37,6 +37,17 @@ test('기존 v2 진도를 읽고 새 학습 필드를 기본값으로 채운다'
   assert.equal(progress.dailyActivity['2026-01-01'].kanaScoreCount, 0);
 });
 
+test('손상된 v3는 유효한 v2로 읽고 온전한 v3은 기존 우선순위를 유지한다', () => {
+  const values = installStorage();
+  values.set('jp-vocab-progress-v3', '{손상된 JSON');
+  values.set('jp-vocab-progress-v2', JSON.stringify({ xp: 77, memorizedWordIds: ['w-neko'] }));
+  assert.equal(loadProgress().xp, 77);
+
+  values.set('jp-vocab-progress-v3', JSON.stringify({ xp: 10 }));
+  values.set('jp-vocab-progress-v2', JSON.stringify({ xp: 99 }));
+  assert.equal(loadProgress().xp, 10);
+});
+
 test('SRS와 설정이 저장된 v3 데이터를 그대로 복원한다', () => {
   installStorage();
   const wordProgress = createWordProgress('w-neko', '2026-01-01');

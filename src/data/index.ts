@@ -475,8 +475,10 @@ const BASE_WORDS: WordSeed[] = [
 
 export const ALL_WORDS: Word[] = enrichWords(BASE_WORDS);
 
+const WORD_BY_ID: ReadonlyMap<string, Word> = new Map(ALL_WORDS.map((word) => [word.id, word] as const));
+
 export function getWordById(id: string): Word | undefined {
-  return ALL_WORDS.find((word) => word.id === id);
+  return WORD_BY_ID.get(id);
 }
 
 export function randomWords(count: number): Word[] {

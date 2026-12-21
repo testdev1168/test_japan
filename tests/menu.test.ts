@@ -40,6 +40,7 @@ test('메뉴는 전체 이름과 모바일 짧은 라벨 및 N5 항목을 표시
   assert.ok(sidebar.includes('히라가나·가타카나'));
   assert.ok(sidebar.includes('N5 종합'));
   assert.ok(sidebar.includes('>가</span>'));
+  assert.equal(sidebar.match(/aria-current="page"/g)?.length, 1);
   assert.ok(bottom.includes('>가나</span>'));
   assert.ok(bottom.includes('>N5</span>'));
   assert.ok(bottom.includes('grid grid-cols-5'));

@@ -13,6 +13,7 @@ test('문법 20항목과 40문제는 고유 ID와 정답·해설을 갖는다', 
   for (const lesson of GRAMMAR_LESSONS) {
     assert.equal(lesson.reviewStatus, 'ai_draft');
     assert.ok(lesson.examples.length >= 2, lesson.id);
+    for (const example of lesson.examples) assert.ok(example.reading, `${lesson.id} 예문 읽기`);
     assert.equal(lesson.questions.length, 2, lesson.id);
   }
   for (const question of questions) {

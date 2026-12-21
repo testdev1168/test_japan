@@ -1,8 +1,10 @@
+// 기초 발음 규칙을 모달로 요약하는 치트시트
 import { useEffect } from 'react';
 import { PRONUNCIATION_RULES } from '@/data/pronunciation-rules';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { PronunciationRuleCard } from './PronunciationRuleCard';
 
 interface PronunciationCheatSheetProps {
   open: boolean;
@@ -49,26 +51,9 @@ export function PronunciationCheatSheet({ open, onClose }: PronunciationCheatShe
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {PRONUNCIATION_RULES.map((rule) => (
-            <section key={rule.id} className="rounded-card border border-border bg-surface p-4 shadow-card">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-extrabold text-ink">{rule.title}</h3>
-                <span className="font-jp rounded-badge bg-accent/10 px-2.5 py-1 text-sm font-bold text-accent">{rule.marker}</span>
-              </div>
-              <p className="mt-2 text-sm leading-6 text-muted">{rule.summary}</p>
-              <div className="mt-3 space-y-2">
-                {rule.examples.map((example) => (
-                  <div key={example.japanese} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-button bg-background px-3 py-2">
-                    <span className="font-jp font-bold text-brand">{example.japanese}</span>
-                    <span className="text-xs font-semibold italic text-accent">{example.sound}</span>
-                    <span className="text-xs text-muted">{example.meaning}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
+          {PRONUNCIATION_RULES.map((rule) => <PronunciationRuleCard key={rule.id} rule={rule} />)}
         </div>
-        <p className="mt-4 text-center text-xs leading-5 text-muted">소리 내어 두 번 읽고, 단어 카드에서 같은 규칙을 찾아보세요.</p>
+        <p className="mt-4 text-center text-xs leading-5 text-muted">소리 내어 두 번 읽고, 아래 확장 학습에서 같은 규칙을 찾아보세요.</p>
       </Card>
     </div>
   );

@@ -1,14 +1,11 @@
 // 모의시험 응시 중 문항·타이머·답안 선택을 렌더링하는 컴포넌트
-import type { MockQuestion, N5Section } from '@/types/n5';
+import type { MockQuestion } from '@/types/n5';
 import { formatRemainingSeconds } from '@/utils/mock-exam';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { N5QuestionCard } from './N5QuestionCard';
 import { PassageAudio } from './PassageAudio';
-
-const SECTION_LABELS: Record<N5Section, string> = {
-  vocabulary: '어휘', grammar: '문법', reading: '읽기', listening: '듣기',
-};
+import { N5_SECTION_LABELS } from './n5-section-labels';
 
 interface MockExamRunnerProps {
   question: MockQuestion;
@@ -26,7 +23,7 @@ export function MockExamRunner({ question, index, total, remaining, selected, on
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Badge tone="accent">{SECTION_LABELS[question.section]}</Badge>
+        <Badge tone="accent">{N5_SECTION_LABELS[question.section]}</Badge>
         <span className="text-sm font-bold text-muted">{index + 1}/{total}</span>
         <span className="rounded-badge bg-danger/10 px-3 py-1 text-sm font-bold text-danger" role="timer">{formatRemainingSeconds(remaining)}</span>
       </div>

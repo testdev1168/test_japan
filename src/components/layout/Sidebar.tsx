@@ -22,6 +22,7 @@ export function Sidebar({ current, onNavigate, onOpenSettings }: SidebarProps) {
           <button
             key={item.view}
             type="button"
+            aria-current={current === item.view ? 'page' : undefined}
             onClick={() => onNavigate(item.view)}
             className={`flex w-full items-center gap-3 rounded-button px-4 py-3 text-left text-sm font-semibold transition ${
               current === item.view ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-brand/5 hover:text-ink'

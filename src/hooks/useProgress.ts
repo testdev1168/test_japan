@@ -1,5 +1,6 @@
 // 학습 진행 상태의 React 상태와 브라우저 저장소를 연결하는 훅
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { usePersistedState } from './usePersistedState';
 import type {
   CurriculumLesson,
   ReviewRating,
@@ -19,16 +20,7 @@ import {
 import { loadProgress, saveProgress } from '@/utils/storage';
 
 export function useProgress() {
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
-  const progressRef = useRef(progress);
-
-  const update = useCallback((fn: (current: UserProgress) => UserProgress) => {
-    const next = fn(progressRef.current);
-    progressRef.current = next;
-    saveProgress(next);
-    setProgress(next);
-    return next;
-  }, []);
+  const { state: progress, update, replace: replaceProgress } = usePersistedState<UserProgress>(loadProgress, saveProgress);
 
   const toggleMemorized = useCallback((wordId: string) => {
     return update((current) => toggleMemorizedWord(current, wordId));
@@ -61,6 +53,7 @@ export function useProgress() {
 
   return {
     progress,
+    replaceProgress,
     todayActivity,
     toggleMemorized,
     toggleFavorite,

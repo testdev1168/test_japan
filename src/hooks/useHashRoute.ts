@@ -1,27 +1,32 @@
-// 주소 해시와 앱 화면 상태를 동기화하는 훅
+// 주소 해시와 앱 화면·N5 서브 탭 상태를 동기화하는 훅
 import { useCallback, useEffect, useState } from 'react';
-import { isView, type View } from '@/components/layout/menu';
+import type { View } from '@/components/layout/menu';
+import type { N5Tab } from '@/types/n5';
+import { createN5Hash, parseHashRoute } from '@/utils/hash-route';
 
-const viewFromHash = (): View => {
-  const hash = window.location.hash.replace(/^#\/?/, '');
-  return isView(hash) ? hash : 'dashboard';
-};
+const routeFromHash = () => parseHashRoute(window.location.hash);
 
 export function useHashRoute() {
-  const [view, setView] = useState<View>(viewFromHash);
+  const [route, setRoute] = useState(routeFromHash);
 
   useEffect(() => {
-    const onHashChange = () => setView(viewFromHash());
+    const onHashChange = () => setRoute(routeFromHash());
     window.addEventListener('hashchange', onHashChange);
-    if (!window.location.hash) window.history.pushState(null, '', '#/dashboard');
+    if (!window.location.hash) window.history.replaceState(null, '', '#/dashboard');
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   const navigate = useCallback((nextView: View) => {
     const target = `#/${nextView}`;
-    if (window.location.hash === target) setView(nextView);
+    if (window.location.hash === target) setRoute(parseHashRoute(target));
     else window.location.hash = target;
   }, []);
 
-  return { view, navigate };
+  const navigateN5 = useCallback((nextTab: N5Tab) => {
+    const target = createN5Hash(nextTab);
+    if (window.location.hash === target) setRoute(parseHashRoute(target));
+    else window.location.hash = target;
+  }, []);
+
+  return { view: route.view, n5Tab: route.n5Tab, navigate, navigateN5 };
 }

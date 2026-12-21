@@ -1,16 +1,8 @@
 // 학습 홈과 활성화된 학습 세션을 연결하는 화면 컴포넌트
 import { useState } from 'react';
-import type {
-  CurriculumLesson,
-  DailyPlan,
-  PracticeMode,
-  PracticeResult,
-  ReviewRating,
-  UserProgress,
-  Word,
-} from '@/types';
+import type { PracticeResult } from '@/types';
 import { ALL_WORDS } from '@/data';
-import type { LearningSession } from '@/utils/practice-session';
+import { useProgressContext } from '@/context/ProgressContext';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -19,41 +11,20 @@ import { WordStudySession } from '@/components/practice/WordStudySession';
 import { PracticeModeMenu, getPracticeModeTitle } from './PracticeModeMenu';
 import { QuizStudy } from './QuizStudy';
 
-interface QuizViewProps {
-  progress: UserProgress;
-  dailyPlan: DailyPlan;
-  activeLesson: CurriculumLesson | null;
-  studyWords: Word[];
-  session: LearningSession | null;
-  notice: string;
-  onStartSession: (mode: PracticeMode) => void;
-  onExitSession: () => void;
-  onRestartSession: () => void;
-  onReroll: () => void;
-  onReviewWord: (wordId: string, rating: ReviewRating, lesson?: CurriculumLesson, correct?: boolean) => void;
-  onToggleFavorite: (wordId: string) => void;
-  onRecordKanaPractice: (score: number) => void;
-  onSaveQuizScore: (correctCount: number) => void;
-  onShowKoreanReadingChange: (show: boolean) => void;
-}
-
-export function QuizView({
-  progress,
-  dailyPlan,
-  activeLesson,
-  studyWords,
-  session,
-  notice,
-  onStartSession,
-  onExitSession,
-  onRestartSession,
-  onReroll,
-  onReviewWord,
-  onToggleFavorite,
-  onRecordKanaPractice,
-  onSaveQuizScore,
-  onShowKoreanReadingChange,
-}: QuizViewProps) {
+export function QuizView() {
+  const { state, actions } = useProgressContext();
+  const { progress, dailyPlan, activeLesson, studyWords, session, notice } = state;
+  const {
+    onStartSession,
+    onExitSession,
+    onRestartSession,
+    onReroll,
+    onReviewWord,
+    onToggleFavorite,
+    onRecordKanaPractice,
+    onSaveQuizScore,
+    onShowKoreanReadingChange,
+  } = actions;
   const [showStudy, setShowStudy] = useState(false);
   const lesson = activeLesson ?? dailyPlan.lesson;
   const mistakeCount = ALL_WORDS.filter((word) => (progress.wordProgress[word.id]?.incorrectCount ?? 0) > 0).length;

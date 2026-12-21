@@ -30,10 +30,11 @@ test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', asy
     dailyPlan,
     onSelectLesson: () => {},
     onStartDaily: () => {},
+    onStartKana: () => {},
     onOpenSettings: () => {},
     onShowKoreanReadingChange: () => {},
   }));
-  for (const text of ['JLPT N5 단어장', '오늘의 목표', '복습 대기', '오늘의 추천 단어', '한글 발음 표시', '오늘의 레슨', '전체 N5 단어 마스터리']) {
+  for (const text of ['JLPT N5 단어장', '먼저 히라가나·가타카나 익히기', '가나 학습 시작', '오늘의 목표', '복습 대기', '오늘의 추천 단어', '한글 발음 표시', '오늘의 레슨', '전체 N5 단어 마스터리']) {
     assert.ok(dashboardHtml.includes(text), text);
   }
 
