@@ -21,6 +21,11 @@ test('주요 단어의 가나 읽기를 정확히 변환한다', () => {
   assert.equal(readings['w-konbanwa'], 'こんばんは');
   assert.equal(readings['w-koohii'], 'コーヒー');
   assert.equal(readings['w-nan-nani'], 'なん／なに');
+  assert.equal(readings['w-gogen'], 'ごぜん');
+  assert.equal(readings['w-eikan'], 'えいがかん');
+  assert.equal(readings['w-tenin'], 'てんいん');
+  assert.equal(ALL_WORDS.find((word) => word.id === 'w-tenin')?.romaji, "ten'in");
+  assert.equal(ALL_WORDS.find((word) => word.id === 'w-daisuki')?.partOfSpeech, 'na-adjective');
 });
 
 test('확장 콘텐츠의 예문은 빈칸 문제로 사용할 수 있다', () => {

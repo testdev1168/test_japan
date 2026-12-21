@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-21T04:27:40.430Z",
+  "totalWords": 453,
+  "totalExamples": 88,
+  "totalItems": 541,
+  "translatedItems": 10,
+  "dictionary": {
+    "sourceUrl": "https://raw.githubusercontent.com/eagleflo/jisho/main/JMdict_e.gz",
+    "downloadedAt": "2026-12-21T04:21:59.461Z",
+    "sha256": "1c22f1bda21fd97d785b3ea7cb17c37277fdedcbbc89492665eee6485eaf8cff"
+  },
+  "statusCounts": {
+    "reading:dictionary_checked": 448,
+    "example:review_needed": 81,
+    "reading:review_needed": 5,
+    "example:machine_checked": 7
+  },
+  "ruleCounts": {
+    "translation_missing": 78,
+    "dictionary_entry_missing": 4,
+    "dictionary_reading_partial_match": 1,
+    "back_translation_similarity_low": 3,
+    "translation_question_mismatch": 1,
+    "suru_composite_match": 13
+  }
+}

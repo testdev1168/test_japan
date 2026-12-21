@@ -62,8 +62,8 @@ export function WordDetail({
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Badge tone="accent">{PART_OF_SPEECH_LABELS[word.partOfSpeech]}</Badge>
           <Badge tone="muted">{word.category}</Badge>
-          <Badge tone={word.contentStatus === 'enriched' ? 'success' : 'muted'}>
-            {word.contentStatus === 'enriched' ? '예문 포함' : '기본 콘텐츠'}
+          <Badge tone={word.contentStatus === 'enriched' ? 'accent' : 'muted'}>
+            {word.contentStatus === 'enriched' ? 'AI 예문 초안' : '기본 콘텐츠'}
           </Badge>
         </div>
         <p className="mt-4 text-xl font-bold text-ink">{word.meaning}</p>
@@ -85,7 +85,7 @@ export function WordDetail({
               ))}
             </div>
           ) : (
-            <p className="mt-2 rounded-card bg-background p-4 text-sm leading-6 text-muted">아직 검수된 예문이 없는 단어예요. 기본 뜻과 읽기는 학습에 바로 사용할 수 있습니다.</p>
+            <p className="mt-2 rounded-card bg-background p-4 text-sm leading-6 text-muted">아직 AI 예문 초안이 없는 단어예요. 읽기와 예문은 사전·번역기·규칙 검사로 검토 중입니다.</p>
           )}
         </section>
 

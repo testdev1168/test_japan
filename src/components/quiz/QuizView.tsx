@@ -46,7 +46,7 @@ const MODE_DETAILS: Array<{ mode: PracticeMode; icon: string; title: string; des
   { mode: 'reverse', icon: '↔️', title: '뜻 → 일본어', description: '한국어 뜻을 보고 일본어를 골라요.' },
   { mode: 'listening', icon: '🎧', title: '듣기', description: '발음을 듣고 뜻을 선택해요.' },
   { mode: 'typing', icon: '⌨️', title: '읽기 입력', description: '가나 또는 로마자를 직접 입력해요.' },
-  { mode: 'cloze', icon: '📝', title: '예문 빈칸', description: '검수된 예문의 빈칸을 채워요.' },
+  { mode: 'cloze', icon: '📝', title: '예문 빈칸', description: 'AI 초안 예문의 빈칸을 채워요.' },
   { mode: 'mistakes', icon: '🔁', title: '오답노트', description: '틀린 이력이 있는 단어만 복습해요.' },
   { mode: 'weekly', icon: '📊', title: '주간 테스트', description: '여러 문제 유형을 섞어 20문제 풀어요.' },
 ];

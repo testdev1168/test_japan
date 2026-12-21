@@ -90,6 +90,7 @@ function getKanaReading(word: WordSeed): string {
 
 const PART_OF_SPEECH_OVERRIDES: Record<string, PartOfSpeech> = {
   'w-genki': 'na-adjective',
+  'w-daisuki': 'na-adjective',
   'w-benri': 'na-adjective',
   'w-fuben': 'na-adjective',
   'w-heta': 'na-adjective',
@@ -140,7 +141,7 @@ function getPartOfSpeech(word: WordSeed): PartOfSpeech {
   return 'noun';
 }
 
-const CURATED_EXAMPLES: Record<string, WordExample[]> = {
+const AI_DRAFT_EXAMPLES: Record<string, WordExample[]> = {
   'w-ohayou-gozaimasu': [{ japanese: 'おはようございます。今日はいい天気ですね。', korean: '안녕하세요. 오늘은 좋은 날씨네요.' }],
   'w-konnichiwa': [{ japanese: 'こんにちは、ミニさん。', korean: '안녕하세요, 민지 씨.' }],
   'w-konbanwa': [{ japanese: 'こんばんは。ゆっくり休んでください。', korean: '안녕하세요. 푹 쉬세요.' }],
@@ -233,7 +234,7 @@ const CURATED_EXAMPLES: Record<string, WordExample[]> = {
 
 export function enrichWords(seeds: WordSeed[]): Word[] {
   const enriched = seeds.map((seed): Word => {
-    const examples = seed.examples ?? CURATED_EXAMPLES[seed.id] ?? [];
+    const examples = seed.examples ?? AI_DRAFT_EXAMPLES[seed.id] ?? [];
     return {
       ...seed,
       kanaReading: seed.kanaReading ?? getKanaReading(seed),

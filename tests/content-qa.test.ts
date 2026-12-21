@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { parseCsv, toCsv } from '../scripts/content-qa/csv.mjs';
+import { entriesForWord, loadDictionaryEntries } from '../scripts/content-qa/dictionary.mjs';
+import { compareTranslation, inspectExample, inspectReading, textSimilarity } from '../scripts/content-qa/rules.mjs';
+import { makeWord } from './helpers.ts';
+
+test('문자 유사도는 동일한 문장과 다른 문장을 구분한다', () => {
+  assert.equal(textSimilarity('学校に行く。', '学校に行く。'), 1);
+  assert.ok(textSimilarity('学校に行く。', '全く違う文です。') < 0.35);
+});
+
+test('번역 비교는 숫자·의문·엔진 불일치를 찾는다', () => {
+  const result = compareTranslation('3開を買う？', '세 개를 사요', '집에 돌아온다', '3開を買う？');
+  const ruleIds = result.findings.map((item) => item.ruleId);
+  assert.ok(ruleIds.includes('translation_number_mismatch'));
+  assert.ok(ruleIds.includes('translation_question_mismatch'));
+  assert.ok(ruleIds.includes('translation_engine_conflict'));
+});
+
+test('예문 검사는 대상 단어와 번역 증거를 확인한다', () => {
+  const word = makeWord('school', { japanese: '学校', kanaReading: 'がっこう' });
+  const example = { japanese: '学校に行く。', korean: '학교에 가다.' };
+  const checked = inspectExample(word, example, { engineA: '학교에 가다.', engineB: '', backTranslation: '学校に行く。' });
+  assert.equal(checked.status, 'machine_checked');
+  assert.equal(inspectExample(word, example).status, 'review_needed');
+  const missing = inspectExample(word, { japanese: '公園に行く。', korean: '공원에 가다.' }, { engineA: '공원에 가다.', engineB: '', backTranslation: '公園に行く。' });
+  assert.equal(missing.status, 'conflict');
+  assert.ok(missing.findings.some((item) => item.ruleId === 'example_target_missing'));
+});
+
+test('복수 읽기는 서로 다른 사전 항목에 있어도 함께 인정한다', () => {
+  const word = makeWord('what', { japanese: '何', kanaReading: 'なん／なに', partOfSpeech: 'numeral' });
+  const entries = [
+    { id: '1', expressions: ['何'], readings: ['なに'], pos: ['n'] },
+    { id: '2', expressions: ['何'], readings: ['なん'], pos: ['n'] },
+  ];
+  assert.equal(inspectReading(word, entries).status, 'dictionary_checked');
+  assert.equal(inspectReading(word, entries.slice(0, 1)).status, 'review_needed');
+  assert.equal(inspectReading(word, []).status, 'review_needed');
+});
+
+test('명사+する 복합어는 어간을 비교하고 する 단독 단어는 제외한다', () => {
+  const compound = makeWord('study', { japanese: '勉強する', kanaReading: 'べんきょうする', partOfSpeech: 'verb' });
+  const result = inspectReading(compound, [{ id: '1', expressions: ['勉強'], readings: ['べんきょう'], pos: ['n', 'vs'] }]);
+  assert.equal(result.status, 'dictionary_checked');
+  assert.deepEqual(result.proposedReadings, ['べんきょうする']);
+  assert.ok(result.findings.some((item) => item.ruleId === 'suru_composite_match'));
+
+  const standalone = makeWord('suru', { japanese: 'する', kanaReading: 'する', partOfSpeech: 'verb' });
+  const standaloneResult = inspectReading(standalone, [{ id: '2', expressions: ['為る', 'する'], readings: ['する'], pos: ['v1'] }]);
+  assert.equal(standaloneResult.status, 'dictionary_checked');
+  assert.equal(standaloneResult.findings.some((item) => item.ruleId === 'reading_empty'), false);
+});
+
+test('품사 검사는 나형용사와 일반 명사를 구분한다', () => {
+  const word = makeWord('like', { japanese: '大好き', kanaReading: 'だいすき', partOfSpeech: 'na-adjective' });
+  const entries = [{ id: '1', expressions: ['大好き'], readings: ['だいすき'], pos: ['adj-na'] }];
+  assert.equal(inspectReading(word, entries).status, 'dictionary_checked');
+  assert.equal(inspectReading({ ...word, partOfSpeech: 'i-adjective' }, entries).status, 'review_needed');
+});
+
+test('사전 조회는 정확한 표기를 동음이의어보다 우선한다', () => {
+  const exact = { id: 'exact', expressions: ['店員'], readings: ['てんいん'], pos: ['n'] };
+  const homophone = { id: 'homophone', expressions: ['手仁'], readings: ['てにん'], pos: ['n'] };
+  const entries = new Map([['店員', [exact]], ['てにん', [homophone]]]);
+  const word = makeWord('clerk', { japanese: '店員', kanaReading: 'てにん' });
+  assert.deepEqual(entriesForWord(entries, word), [exact]);
+
+  const stem = { id: 'stem', expressions: ['勉強'], readings: ['べんきょう'], pos: ['n'] };
+  const compoundEntries = new Map([['勉強', [stem]]]);
+  const compound = makeWord('study', { japanese: '勉強する', kanaReading: 'べんきょうする' });
+  assert.deepEqual(entriesForWord(compoundEntries, compound), [stem]);
+});
+
+test('가나 전용 표기는 동음이의어를 유지하고 통과한 읽기만 제안한다', () => {
+  const word = makeWord('ramen', { japanese: 'ラーメン', kanaReading: 'ラーメン', partOfSpeech: 'noun' });
+  const entries = [
+    { id: '1', expressions: [], readings: ['ラーメン'], pos: ['n'], matchedAsExpression: false, matchedAsReading: true },
+    { id: '2', expressions: ['拉麵'], readings: ['ラーメン', 'らあめん'], pos: ['n'], matchedAsExpression: false, matchedAsReading: true },
+  ];
+  const entriesByTarget = new Map([['ラーメン', entries]]);
+  assert.equal(entriesForWord(entriesByTarget, word).length, 2);
+  const result = inspectReading(word, entries);
+  assert.equal(result.status, 'dictionary_checked');
+  assert.deepEqual(result.proposedReadings, ['ラーメン']);
+});
+
+test('CSV는 쉼표·따옴표·줄바꿈을 왕복 변환한다', () => {
+  const rows = [{ id: '1', text: 'hello, "world"\nnext' }];
+  const parsed = parseCsv(toCsv(rows, ['id', 'text']));
+  assert.deepEqual(parsed, rows);
+});
+
+test('JMdict XML 스트림에서 읽기·품사·뜻을 파싱한다', async () => {
+  const directory = join(process.cwd(), '.cache', `qa-test-${process.pid}`);
+  await mkdir(directory, { recursive: true });
+  const filePath = join(directory, 'sample.gz');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<JMdict>\n<entry>\n<ent_seq>1440670</ent_seq>\n<k_ele><keb>店員</keb></k_ele>\n<r_ele><reb>てんいん</reb></r_ele>\n<sense><pos>&n;</pos><gloss>shop assistant</gloss></sense>\n</entry>\n</JMdict>\n`;
+  try {
+    await writeFile(filePath, gzipSync(xml));
+    const entries = await loadDictionaryEntries(filePath, ['店員']);
+    assert.equal(entries.get('店員')?.[0].readings[0], 'てんいん');
+    assert.equal(entries.get('店員')?.[0].pos[0], 'n');
+    assert.equal(entries.get('店員')?.[0].glosses[0], 'shop assistant');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

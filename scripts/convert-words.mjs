@@ -16,6 +16,11 @@ const categories = [
 
 const quote = (value) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const slugify = (value) => `w-${value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+const ID_OVERRIDES = new Map([
+  ['午前', 'w-gogen'],
+  ['映画館', 'w-eikan'],
+  ['店員', 'w-tenin'],
+]);
 
 const source = await readFile(new URL('../words.txt', import.meta.url), 'utf8');
 const words = source
@@ -27,7 +32,8 @@ const words = source
     if (fields.length !== 7) throw new Error(`Invalid word row ${index + 1}: ${line}`);
     const [japanese, reading, meaning, romaji, category, emoji, memorized] = fields;
     if (!categories.includes(category)) throw new Error(`Unknown category: ${category}`);
-    return { id: slugify(romaji), japanese, reading, meaning, romaji, category, emoji, memorized: memorized === '외움' };
+    const id = ID_OVERRIDES.get(japanese) ?? slugify(romaji);
+    return { id, japanese, reading, meaning, romaji, category, emoji, memorized: memorized === '외움' };
   });
 
 const ids = new Set();

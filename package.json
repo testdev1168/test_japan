@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "convert:words": "node scripts/convert-words.mjs",
+    "qa:content": "node scripts/content-qa/run.mjs",
+    "qa:translate": "node scripts/content-qa/translate.mjs",
     "test": "node --test tests/*.test.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
