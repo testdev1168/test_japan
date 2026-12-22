@@ -67,9 +67,9 @@
 
 ### 안정성·성능·구조
 
-- **오류 복구** — 앱 전역과 가나·퀴즈 화면에 `ErrorBoundary`를 적용해 예외 시 홈 이동·새로고침 안내를 표시합니다.
-- **화면별 코드 분할** — `KanaView`, `N5HubView`, `WordBookView`, `QuizView`를 `React.lazy`와 `Suspense`로 분리했습니다. 메인 JS는 Phase 2에서 **423.51KB → 312.86KB**로 줄었고 Phase 3 기능 추가 후 최종 **323.85KB**입니다.
-- **저장 데이터 보호** — 단어·N5 저장소의 읽기 보정과 쓰기 검증을 공통화했습니다. 설정 화면에서 두 진도를 버전된 JSON 하나로 내보내고 가져오며, 잘못된 파일은 기존 데이터를 바꾸지 않고 저장 실패 시 이전 값 복구를 시도합니다.
+- **오류 복구** — 앱 전역과 가나·퀴즈 화면에 `ErrorBoundary`를 적용해 예외 시 홈 이동·새로고침 안내를 표시합니다. 전역 오류의 홈 복구는 오류 주소를 대시보드로 교체한 뒤 새로고침합니다.
+- **화면별 코드 분할** — `KanaView`, `N5HubView`, `WordBookView`, `QuizView`를 `React.lazy`와 `Suspense`로 분리했습니다. 메인 JS는 Phase 2에서 **423.51KB → 312.86KB**로 줄었고 Phase 3 기능 추가 후 323.85KB, 복구·검증 보강 후 현재 **324.22KB**입니다.
+- **저장 데이터 보호** — 단어·N5 저장소의 읽기 보정과 쓰기 검증을 공통화했습니다. 설정 화면에서 두 진도를 버전된 JSON 하나로 내보내고 가져오며, 날짜·점수 범위·영역 합계·오답 수·최근 20개 기록 제한까지 검사합니다. 잘못된 파일은 기존 데이터를 바꾸지 않고 저장 실패 시 이전 값 복구를 시도합니다.
 - **조회 최적화** — `getWordById`는 `Map` 기반 O(1) 조회를 사용하며 단어장의 암기·즐겨찾기 확인은 메모이제이션된 `Set`을 사용합니다.
 - **접근성** — Sidebar 활성 메뉴에도 `aria-current="page"`를 적용해 하단 메뉴와 동일한 현재 위치 정보를 제공합니다.
 - **상태 구조** — `usePersistedState`가 단어·N5 진행 저장 로직을 공통화하고 `ProgressContext`가 퀴즈 상태 6개와 액션 9개를 `state`·`actions`로 묶어 `QuizView`의 prop drilling을 제거합니다.
@@ -133,10 +133,11 @@ JMdict는 무시되는 `.cache` 디렉터리에 내려받고 리포트에 출처
 
 `qa:examples`는 모든 단어의 예문 범위, 대상어 포함, 빈칸 문제 생성, `ai_reviewed`·`ai_draft` 상태와 문자 무결성을 검사합니다. `qa:content:ai`는 `reports/ai-translations.csv`의 AI 직접 번역·역번역과 기존 한국어 번역을 비교합니다. 이는 Google·Papago·MyMemory 결과가 아니며 독립적인 두 엔진의 일치나 원어민 검수도 아닙니다. 숫자 검사는 한자 숫자와 아라비아 숫자를 대조하되 한국어 고유어 수사는 오탐하지 않도록 구분합니다. MyMemory 샘플은 익명 한도 안에서 기본 10문장, 최대 25문장만 처리하며 AI 직접 검토 파일과 분리해 보관합니다.
 
-## 최신 검증 — 2026-12-21
+## 최신 검증 — 2026-12-22
 
-- `npm test` — **131/131 테스트 통과**
-- `npm run build` — TypeScript, Vite, PWA 서비스 워커 빌드 성공. 최종 메인 JS **323.85KB**(Phase 2 분할 직후 312.86KB)와 화면별 청크 생성 확인
+- `npm test` — **136/136 테스트 통과**
+- `npm run build` — TypeScript, Vite, PWA 서비스 워커 빌드 성공. 최종 메인 JS **324.22KB**(gzip 94.89KB, Phase 2 분할 직후 312.86KB)와 화면별 청크 생성 확인
+- 회귀 테스트 — 전역 홈 복구의 주소 교체·새로고침, 잘못된 백업의 무쓰기, 영속 훅의 연속 갱신·저장 실패·복원 동작을 실제 함수 실행으로 검증함
 - `npm run qa:examples` — 단어·예문·빈칸 문제 각 **453개**, 기존 검토 88개·신규 초안 365개, **오류 0건**
 - `npm run qa:content:ai` — **910개 리포트 행**, 예문 `machine_checked` 445건·`review_needed` 8건, 읽기 `dictionary_checked` 448건·`review_needed` 5건, **충돌 0건**
 - AI 보조 비교 상태 — `aligned` 422건·`corrected` 25건·`review_needed` 6건. 검토 필요 항목은 리포트에 그대로 유지함

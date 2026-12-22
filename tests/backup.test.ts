@@ -96,6 +96,60 @@ test('잘못된 백업은 두 저장소의 기존 데이터를 전혀 바꾸지 
   }
 });
 
+test('의미상 잘못된 백업은 저장소를 변경하지 않고 거부한다', () => {
+  const valid = makeBackup();
+  const invalidExportedAt = structuredClone(valid);
+  invalidExportedAt.exportedAt = '어제';
+  const invalidCompletedAt = structuredClone(valid);
+  invalidCompletedAt.n5Progress.mockExamResults[0].completedAt = 'not-a-date';
+  const invalidScore = structuredClone(valid);
+  invalidScore.n5Progress.mockExamResults[0].score = 999;
+  const invalidSectionScore = structuredClone(valid);
+  invalidSectionScore.n5Progress.mockExamResults[0].sectionScores.vocabulary.correct = 99;
+  const fractionalScore = structuredClone(valid);
+  fractionalScore.n5Progress.mockExamResults[0].score = 18.5;
+  const inconsistentSectionTotal = structuredClone(valid);
+  inconsistentSectionTotal.n5Progress.mockExamResults[0].total = 21;
+  inconsistentSectionTotal.n5Progress.mockExamResults[0].wrongQuestionIds = ['mock-q1', 'mock-q2', 'mock-q3'];
+  const inconsistentCorrectTotal = structuredClone(valid);
+  inconsistentCorrectTotal.n5Progress.mockExamResults[0].sectionScores.grammar.correct = 3;
+  const invalidWrongCount = structuredClone(valid);
+  invalidWrongCount.n5Progress.mockExamResults[0].wrongQuestionIds = ['mock-q1'];
+  const tooManyResults = structuredClone(valid);
+  tooManyResults.n5Progress.mockExamResults = Array.from({ length: 21 }, (_, index) => ({
+    ...structuredClone(valid.n5Progress.mockExamResults[0]),
+    id: `mock-${index}`,
+  }));
+
+  const cases = [
+    invalidExportedAt,
+    invalidCompletedAt,
+    invalidScore,
+    invalidSectionScore,
+    fractionalScore,
+    inconsistentSectionTotal,
+    inconsistentCorrectTotal,
+    invalidWrongCount,
+    tooManyResults,
+  ];
+  for (const backup of cases) {
+    const { values } = installStorage();
+    values.set(PROGRESS_STORAGE_KEY, '기존-단어-데이터');
+    values.set(N5_PROGRESS_STORAGE_KEY, '기존-N5-데이터');
+    const result = importProgressBackup(serializeProgressBackup(backup));
+    assert.equal(result.ok, false);
+    assert.equal(values.get(PROGRESS_STORAGE_KEY), '기존-단어-데이터');
+    assert.equal(values.get(N5_PROGRESS_STORAGE_KEY), '기존-N5-데이터');
+  }
+
+  const twentyResults = structuredClone(valid);
+  twentyResults.n5Progress.mockExamResults = Array.from({ length: 20 }, (_, index) => ({
+    ...structuredClone(valid.n5Progress.mockExamResults[0]),
+    id: `mock-${index}`,
+  }));
+  assert.ok(parseProgressBackup(serializeProgressBackup(twentyResults)));
+});
+
 test('두 번째 저장소 쓰기가 실패하면 첫 번째 저장소도 이전 값으로 롤백한다', () => {
   const { values, failNext } = installStorage();
   values.set(PROGRESS_STORAGE_KEY, '기존-단어-데이터');

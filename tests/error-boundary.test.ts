@@ -26,6 +26,34 @@ test('홈 복구는 같은 예외를 즉시 다시 렌더링하지 않고 화면
   assert.deepEqual(boundary.state, { hasError: true });
 });
 
+test('전역 홈 복구는 오류 주소를 대시보드로 교체하고 새로고침한다', async (context) => {
+  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  context.after(() => server.close());
+  const { ErrorBoundary } = await server.ssrLoadModule('/src/components/ui/ErrorBoundary.tsx');
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const calls: string[] = [];
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: {
+      location: {
+        pathname: '/index.html',
+        search: '?from=error',
+        replace: (url: string) => calls.push(`replace:${url}`),
+        reload: () => calls.push('reload'),
+      },
+    },
+  });
+  context.after(() => {
+    if (windowDescriptor) Object.defineProperty(globalThis, 'window', windowDescriptor);
+    else Reflect.deleteProperty(globalThis, 'window');
+  });
+
+  const boundary = new ErrorBoundary({ children: null });
+  boundary.state = { hasError: true };
+  (boundary as unknown as { handleHome: () => void }).handleHome();
+  assert.deepEqual(calls, ['replace:/index.html?from=error#/dashboard', 'reload']);
+});
+
 test('복구 화면은 오류 안내와 홈·새로고침 버튼을 제공한다', async (context) => {
   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   context.after(() => server.close());
