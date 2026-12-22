@@ -21,8 +21,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   private readonly handleHome = () => {
-    if (this.props.onHome) this.props.onHome();
-    else window.location.hash = '#/dashboard';
+    if (this.props.onHome) {
+      this.props.onHome();
+      return;
+    }
+    window.location.replace(`${window.location.pathname}${window.location.search}#/dashboard`);
+    window.location.reload();
   };
 
   private readonly handleReload = () => window.location.reload();

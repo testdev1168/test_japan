@@ -4,7 +4,7 @@ import type { N5Progress } from '../types/n5.ts';
 import { isN5Progress } from './n5-progress-validation.ts';
 import { N5_PROGRESS_STORAGE_KEY } from './n5-storage.ts';
 import { isUserProgress } from './progress-validation.ts';
-import { isRecord } from './storage-utils.ts';
+import { isRecord, isValidTimestamp } from './storage-utils.ts';
 import { PROGRESS_STORAGE_KEY } from './storage.ts';
 
 const INVALID_BACKUP_MESSAGE = '올바른 JP VOCAB 백업 파일이 아니에요. 기존 데이터는 변경하지 않았습니다.';
@@ -25,7 +25,7 @@ export function parseProgressBackup(raw: string): ProgressBackup | null {
   try {
     const value = JSON.parse(raw) as unknown;
     if (!isRecord(value) || value.app !== 'jp-vocab' || value.version !== 1) return null;
-    if (typeof value.exportedAt !== 'string') return null;
+    if (!isValidTimestamp(value.exportedAt)) return null;
     if (!isUserProgress(value.userProgress) || !isN5Progress(value.n5Progress)) return null;
     return {
       app: 'jp-vocab',

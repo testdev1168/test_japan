@@ -49,6 +49,20 @@ test('형식상 유효한 JSON이라도 잘못된 진행 항목은 걸러낸다'
   assert.deepEqual(progress.mockExamResults, []);
 });
 
+test('저장된 모의시험 기록도 날짜와 점수가 유효한 것만 복원한다', () => {
+  const values = installStorage();
+  const valid = scoreMockExam([], {}, '2026-01-01T00:00:00.000Z', 'valid');
+  const invalidDate = { ...valid, id: 'invalid-date', completedAt: 'not-a-date' };
+  const invalidScore = { ...valid, id: 'invalid-score', score: 1 };
+  values.set('jp-vocab-n5-progress-v1', JSON.stringify({
+    ...createDefaultN5Progress(),
+    mockExamResults: [valid, invalidDate, invalidScore],
+  }));
+
+  const progress = loadN5Progress();
+  assert.deepEqual(progress.mockExamResults, [valid]);
+});
+
 test('N5 초기화는 전용 저장 키만 삭제한다', () => {
   const values = installStorage();
   values.set('jp-vocab-n5-progress-v1', '{}');

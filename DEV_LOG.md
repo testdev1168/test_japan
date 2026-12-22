@@ -1,5 +1,32 @@
 # 개발 작업 기록
 
+## 2026-12-22 — 오류 복구·백업 검증 보강
+
+### 1. 작업 요약
+
+- 전역 `ErrorBoundary`의 홈 복구가 해시만 바꾸고 오류 화면에 머무는 문제를 수정했습니다. 기본 복구는 현재 경로와 쿼리를 유지한 채 오류 주소를 `#/dashboard`로 교체하고 새로고침하며, 지역 `onHome`이 있는 가나·퀴즈 화면은 기존 SPA 이동을 유지합니다.
+- 백업의 `exportedAt`과 모의시험 `completedAt`을 실제 날짜로 검사하고, 점수와 영역 점수를 음이 아닌 정수로 제한했습니다. 총점·정답 범위, 영역 합계, 오답 수, 최근 모의시험 20개 제한도 검증합니다.
+- 기존 저장 데이터는 같은 검증기로 걸러내고, 잘못된 백업은 두 저장소 중 어느 것도 변경하지 않습니다.
+- `tests/persisted-state.test.ts`의 소스 문자열 검사를 실제 훅 실행으로 교체해 연속 갱신, 저장 실패, 복원 및 단어·N5 저장소 연동을 검증합니다.
+
+### 2. 수정 파일
+
+- `src/components/ui/ErrorBoundary.tsx`, `tests/error-boundary.test.ts`
+- `src/utils/storage-utils.ts`, `src/utils/backup.ts`, `src/utils/n5-progress-validation.ts`
+- `tests/backup.test.ts`, `tests/n5-storage.test.ts`, `tests/persisted-state.test.ts`
+- `README.md`, `DEV_LOG.md`
+
+### 3. 검증 결과
+
+- `npm test` — **136/136 테스트 통과**
+- `npm run build` — TypeScript, Vite, PWA 빌드 성공. 메인 JS **324.22KB**, gzip **94.89KB**
+- `git diff --check` — 통과
+
+### 4. 주의사항
+
+- 전역 오류의 홈 복구는 오류 경계를 확실히 벗어나기 위해 새로고침을 사용합니다.
+- 실제 브라우저 E2E는 추가하지 않았으며 Node 순수 함수 테스트, Vite SSR 훅 실행과 프로덕션 빌드로 검증했습니다.
+
 ## 2026-12-21 — Phase 3 핵심 기능 확장(학습 유지율·데이터 안전성)
 
 ### 1. 작업 요약
