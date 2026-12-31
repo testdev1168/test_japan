@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-type Tone = 'accent' | 'success' | 'danger' | 'muted' | 'coral' | 'warning' | 'lavender';
+type Tone = 'accent' | 'success' | 'danger' | 'muted' | 'coral' | 'warning' | 'lavender' | 'sand';
 
 interface BadgeProps {
   tone?: Tone;
@@ -16,6 +16,7 @@ const toneClasses: Record<Tone, string> = {
   coral: 'bg-coral/10 text-coral-ink',
   warning: 'bg-warning/10 text-warning',
   lavender: 'bg-lavender/10 text-lavender',
+  sand: 'border border-border bg-background text-muted',
 };
 
 export function Badge({ tone = 'muted', children, className = '' }: BadgeProps) {

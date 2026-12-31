@@ -79,7 +79,7 @@ export function WordDetail({
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Badge tone="accent">{PART_OF_SPEECH_LABELS[word.partOfSpeech]}</Badge>
-          <Badge tone="muted">{word.category}</Badge>
+          <Badge tone="sand">{word.category}</Badge>
           <Badge tone={word.contentStatus === 'enriched' ? 'accent' : 'muted'}>
             {word.contentStatus === 'enriched' ? 'AI 예문 초안' : '기본 콘텐츠'}
           </Badge>
