@@ -38,6 +38,29 @@ test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', asy
     assert.ok(dashboardHtml.includes(text), text);
   }
 
+  const stageCurriculum = curriculumModule.getCurriculum('stages');
+  const stagePlan = curriculumModule.buildDailyPlan(
+    dataModule.ALL_WORDS,
+    progress,
+    stageCurriculum,
+    stageCurriculum[0].lessons[0],
+    '2026-01-01',
+  );
+  const stageHtml = renderToString(createElement(dashboardModule.DashboardView, {
+    progress,
+    todayActivity: progressModule.emptyDailyActivity(),
+    curriculum: stageCurriculum,
+    dailyPlan: stagePlan,
+    onSelectLesson: () => {},
+    onStartDaily: () => {},
+    onStartKana: () => {},
+    onOpenSettings: () => {},
+    onShowKoreanReadingChange: () => {},
+  }));
+  for (const text of ['오늘의 레슨', '인사와 첫 만남 1단계', '학습 시작']) {
+    assert.ok(stageHtml.includes(text), text);
+  }
+
   const studyHtml = renderToString(createElement(studyModule.WordStudySession, {
     words: [dataModule.ALL_WORDS[0]],
     progress,

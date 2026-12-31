@@ -1,5 +1,37 @@
 # 개발 작업 기록
 
+## 2026-12-31 — 주제별 10단계 학습 순서(단계별 코스) 추가
+
+### 1. 작업 요약
+
+- 주제별 10단계로 기초 단어를 밟는 `단계별 코스` 학습 목표를 추가했습니다. 01단계 인사와 첫 만남부터 10단계 부사와 남은 표현까지, 453개 단어가 단계마다 정확히 한 번씩 배치됩니다.
+- 단계 정의(`src/data/learning-stages.ts`)는 단어 id 목록이 아니라 카테고리·품사 조건만 담습니다. `getStageCurriculum`이 `ALL_WORDS`를 조건으로 걸러 단계를 채우므로, 단어를 추가하면 해당 단계에 자동으로 들어갑니다.
+- 어느 단계 조건에도 맞지 않는 단어는 카테고리별 `<카테고리> 보충` 단위로 이어 붙여 학습에서 빠지지 않게 했습니다.
+- 기존 4개 목표(jlpt·travel·daily·foundation)의 커리큘럼 결과는 레슨 id와 제목까지 동일하게 유지했습니다. 레슨 생성 로직만 `buildLessonGroup`으로 공통화했습니다.
+- `LearningGoal`에 `stages`를 추가하고 저장 데이터 검증의 허용 목표 목록에도 함께 넣었습니다.
+
+### 2. 수정 파일
+
+- `src/data/learning-stages.ts` — 10단계 주제·학습 포인트·카테고리/품사 조건 (신규)
+- `src/data/curriculum.ts` — `단계별 코스` 목표, `buildLessonGroup`, `matchesStage`, `getStageCurriculum`
+- `src/types/index.ts`, `src/utils/progress-validation.ts` — `stages` 목표 추가
+- `tests/learning-stages.test.ts` — 10단계 순서·규칙 계산·단어 1회 배치 회귀 테스트 (신규)
+- `tests/components-smoke.test.ts` — 단계별 코스 대시보드 SSR 렌더링 확인
+- `README.md`, `DEV_LOG.md`
+
+### 3. 검증 결과
+
+- `npm test` — **141/141 테스트 통과** (기존 136 + 신규 5)
+- `npm run build` — TypeScript·Vite·PWA 빌드 성공, 메인 JS **327.04KB**(gzip 95.84KB, 이전 324.22KB)
+- `npm run qa:integrity` — `valid: true`, 오류 0건
+- 단계 데이터 점검 — 미배치 단어 0건, 단계 간 중복 배치 0건, 규칙 계산 단어 수와 실제 배치 수 일치
+
+### 4. 주의사항
+
+- 10단계 주제와 순서는 앱이 자체적으로 정한 것입니다. 단계별 단어는 카테고리·품사 조건으로 계산되므로, 단계 순서나 조건을 바꾸면 배치가 즉시 달라집니다.
+- 단계 구성에 대한 원어민·전문가 검수는 하지 않았습니다. 조정은 `src/data/learning-stages.ts` 한 파일에서 합니다.
+- 단계 정의는 조건만 담아 메인 번들 증가가 약 2.8KB로 작습니다. 더 줄이려면 목표 전환 시점의 지연 로딩으로 분리할 수 있습니다.
+
 ## 2026-12-22 — 오류 복구·백업 검증 보강
 
 ### 1. 작업 요약

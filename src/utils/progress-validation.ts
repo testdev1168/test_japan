@@ -21,7 +21,7 @@ import {
   stringOr,
 } from './storage-utils.ts';
 
-const GOALS: readonly LearningGoal[] = ['jlpt', 'travel', 'daily', 'foundation'];
+const GOALS: readonly LearningGoal[] = ['jlpt', 'travel', 'daily', 'foundation', 'stages'];
 const LEVELS: readonly LearningLevel[] = ['beginner', 'elementary', 'n5'];
 const STAGES: readonly MasteryStage[] = ['new', 'learning', 'review', 'familiar', 'mastered'];
 const ACTIVITY_KEYS = Object.keys(emptyDailyActivity()) as Array<keyof DailyActivity>;
