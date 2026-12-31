@@ -106,7 +106,7 @@ export interface WordProgress {
   lastResult: 'correct' | 'incorrect' | null;
 }
 
-export type LearningGoal = 'jlpt' | 'travel' | 'daily' | 'foundation';
+export type LearningGoal = 'jlpt' | 'travel' | 'daily' | 'foundation' | 'stages';
 
 export type LearningLevel = 'beginner' | 'elementary' | 'n5';
 
