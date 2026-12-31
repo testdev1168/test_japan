@@ -61,6 +61,12 @@ test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', asy
     assert.ok(stageHtml.includes(text), text);
   }
 
+  const drillModule = await server.ssrLoadModule('/src/components/drills/DrillView.tsx');
+  const drillHtml = renderToString(createElement(drillModule.DrillView));
+  for (const text of ['연습 드릴', '숫자·시·분 읽기', '조수사', '지시어', '형용사 활용', '가나 변환', '받아쓰기', '시작하기']) {
+    assert.ok(drillHtml.includes(text), text);
+  }
+
   const studyHtml = renderToString(createElement(studyModule.WordStudySession, {
     words: [dataModule.ALL_WORDS[0]],
     progress,
