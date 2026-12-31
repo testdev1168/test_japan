@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { N5Progress, N5ProgressActions } from '@/types/n5';
 import { READING_PASSAGES } from '@/data/n5/reading';
-import { Button } from '@/components/ui/Button';
+import { ChipRow } from '@/components/ui/ChipRow';
 import { ReadingPassageCard } from './ReadingPassageCard';
 
 interface ReadingViewProps {
@@ -20,14 +20,15 @@ export function ReadingView({ progress, actions }: ReadingViewProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-brand">읽기·듣기 지문</h2>
+          <h2 className="text-xl font-extrabold text-brand">읽기·듣기 지문</h2>
           <p className="mt-1 text-sm text-muted">짧은 지문 6개 · {progress.readingCompletedPassageIds.length}개 학습 완료</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {([['all', '전체'], ['reading', '읽기'], ['listening', '듣기']] as const).map(([value, label]) => (
-            <Button key={value} type="button" size="sm" variant={filter === value ? 'accent' : 'outline'} onClick={() => setFilter(value)}>{label}</Button>
-          ))}
-        </div>
+        <ChipRow
+          ariaLabel="지문 유형 필터"
+          active={filter}
+          onChange={setFilter}
+          items={[{ id: 'all', label: '전체' }, { id: 'reading', label: '읽기' }, { id: 'listening', label: '듣기' }]}
+        />
       </div>
       {visiblePassages.map((passage) => (
         <ReadingPassageCard

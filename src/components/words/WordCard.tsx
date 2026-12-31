@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react';
 import type { Word } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -27,20 +28,28 @@ export function WordCard({
   return (
     <Card className={`flex flex-col gap-3 p-4 ${memorized ? 'border-success/50 bg-success/5' : ''}`}>
       <div className="flex items-start justify-between">
-        <span className="text-3xl" aria-hidden>{word.emoji}</span>
         <div className="flex gap-1">
           <Badge tone={memorized ? 'success' : 'muted'}>{memorized ? '숙지' : word.category}</Badge>
-          <button type="button" onClick={() => onToggleFavorite(word.id)} aria-label="즐겨찾기" className="text-lg">{favorite ? '⭐' : '☆'}</button>
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(word.id)}
+            aria-label={favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+            className={`flex h-9 w-9 items-center justify-center rounded-button transition hover:bg-brand/5 ${favorite ? 'text-coral' : 'text-muted'}`}
+          >
+            <Star size={18} strokeWidth={1.8} fill={favorite ? 'currentColor' : 'none'} aria-hidden />
+          </button>
         </div>
       </div>
       <button type="button" onClick={() => onSelect(word)} className="text-left">
         <span className="font-jp block text-xl font-bold">{word.japanese}</span>
-        <span className="font-jp mt-0.5 block text-sm text-ink">{word.kanaReading}</span>
+        {word.japanese !== word.kanaReading && (
+          <span className="font-jp mt-0.5 block text-sm text-ink">{word.kanaReading}</span>
+        )}
         <span className="mt-1 block text-xs text-muted">{showKoreanReading && <>{word.reading} · </>}<span className="italic">{word.romaji}</span></span>
         <span className="mt-1 block font-semibold">{word.meaning}</span>
       </button>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-        <Button type="button" size="sm" variant="outline" onClick={() => onSpeak(word.kanaReading || word.japanese)}>🔊 발음</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => onSpeak(word.kanaReading || word.japanese)}>발음</Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => onSelect(word)}>자세히</Button>
         <button
           type="button"

@@ -29,7 +29,7 @@ export function WordStudyCard({ word, showKoreanReading }: WordStudyCardProps) {
         className="mt-5 rounded-full bg-brand px-5 text-white"
         onClick={() => speakJapanese(word.kanaReading || word.japanese, 0.9)}
       >
-        🔊 발음 듣기
+        발음 듣기
       </Button>
       <div className="mt-6 border-t border-border pt-4">
         <p className="font-jp text-base font-semibold leading-7 text-ink">{example?.japanese ?? '예문이 준비 중인 단어예요.'}</p>

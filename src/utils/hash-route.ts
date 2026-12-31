@@ -1,23 +1,46 @@
-// 앱 최상위 해시와 N5 서브 경로를 라우트 상태로 변환하는 순수 함수
-import { isView, type View } from '../components/layout/menu.ts';
-import type { N5Tab } from '../types/n5.ts';
+// 앱 해시 경로를 화면·서브 탭 상태로 변환하는 순수 함수
+import { isLearnTab, isPracticeTab, isView, type LearnTab, type PracticeTab, type View } from '../components/layout/menu.ts';
 
-const N5_TABS: readonly N5Tab[] = ['grammar', 'reading', 'mock', 'review'];
-
-export function isN5Tab(value: string): value is N5Tab {
-  return N5_TABS.includes(value as N5Tab);
+export interface HashRoute {
+  view: View;
+  learnTab: LearnTab;
+  practiceTab: PracticeTab;
 }
 
-export function parseHashRoute(hash: string): { view: View; n5Tab: N5Tab } {
+const LEGACY_ROUTES: Record<string, Partial<HashRoute>> = {
+  kana: { view: 'learn', learnTab: 'kana' },
+  n5: { view: 'learn', learnTab: 'grammar' },
+  'n5/grammar': { view: 'learn', learnTab: 'grammar' },
+  'n5/reading': { view: 'learn', learnTab: 'reading' },
+  'n5/mock': { view: 'practice', practiceTab: 'mock' },
+  'n5/review': { view: 'practice', practiceTab: 'srs' },
+  'n5/kanji': { view: 'learn', learnTab: 'kanji' },
+  drills: { view: 'practice', practiceTab: 'drills' },
+  conversation: { view: 'practice', practiceTab: 'conversation' },
+};
+
+export function parseHashRoute(hash: string): HashRoute {
   const path = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
   const parts = path.split('/');
-  if (parts[0] === 'n5' && parts.length <= 2) {
-    if (parts.length === 1 || parts[1] === '') return { view: 'n5', n5Tab: 'grammar' };
-    if (isN5Tab(parts[1])) return { view: 'n5', n5Tab: parts[1] };
+  const base: HashRoute = { view: 'dashboard', learnTab: 'kana', practiceTab: 'srs' };
+
+  if (parts[0] === 'learn') {
+    return { ...base, view: 'learn', learnTab: parts[1] && isLearnTab(parts[1]) ? parts[1] : 'kana' };
   }
-  return { view: isView(path) ? path : 'dashboard', n5Tab: 'grammar' };
+  if (parts[0] === 'practice') {
+    return { ...base, view: 'practice', practiceTab: parts[1] && isPracticeTab(parts[1]) ? parts[1] : 'srs' };
+  }
+
+  const legacy = LEGACY_ROUTES[path];
+  if (legacy) return { ...base, ...legacy };
+
+  return { ...base, view: isView(parts[0]) ? parts[0] : 'dashboard' };
 }
 
-export function createN5Hash(tab: N5Tab): string {
-  return `#/n5/${tab}`;
+export function createLearnHash(tab: LearnTab): string {
+  return `#/learn/${tab}`;
+}
+
+export function createPracticeHash(tab: PracticeTab): string {
+  return `#/practice/${tab}`;
 }

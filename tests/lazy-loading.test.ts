@@ -8,7 +8,7 @@ import { createServer } from 'vite';
 
 test('App은 네 주요 화면을 React.lazy와 Suspense로 분리한다', async () => {
   const source = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  for (const name of ['KanaView', 'N5HubView', 'WordBookView', 'QuizView']) {
+  for (const name of ['LearnHubView', 'PracticeHubView', 'WordBookView', 'QuizView']) {
     assert.match(source, new RegExp(`const ${name} = lazy\\(`), name);
   }
   assert.ok(source.includes('<Suspense fallback={<PageLoader />}'));

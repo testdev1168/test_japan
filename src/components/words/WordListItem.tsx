@@ -1,3 +1,4 @@
+import { Info, Star, Volume2 } from 'lucide-react';
 import type { Word } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 
@@ -24,19 +25,41 @@ export function WordListItem({
 }: WordListItemProps) {
   return (
     <div className={`flex items-center gap-2 rounded-card border border-border bg-surface px-3 py-2 transition ${memorized ? 'border-success/50 bg-success/5' : ''}`}>
-      <span className="shrink-0 text-xl" aria-hidden>{word.emoji}</span>
       <button type="button" onClick={() => onSelect(word)} className="min-w-0 flex-1 text-left">
         <span className="flex items-baseline gap-1.5">
           <span className="font-jp truncate text-base font-bold">{word.japanese}</span>
-          <span className="font-jp truncate text-xs text-ink">{word.kanaReading}</span>
+          {word.japanese !== word.kanaReading && (
+            <span className="font-jp truncate text-xs text-ink">{word.kanaReading}</span>
+          )}
         </span>
         <span className="block truncate text-xs font-semibold">{word.meaning}</span>
         <span className="block truncate text-[10px] text-muted">{showKoreanReading && <>{word.reading} · </>}<span className="italic">{word.romaji}</span></span>
       </button>
       <Badge tone={memorized ? 'success' : 'muted'} className="hidden shrink-0 sm:inline-flex">{memorized ? '숙지' : word.category}</Badge>
-      <button type="button" onClick={() => onToggleFavorite(word.id)} aria-label="즐겨찾기" className="shrink-0 text-sm">{favorite ? '⭐' : '☆'}</button>
-      <button type="button" onClick={() => onSelect(word)} aria-label={`${word.japanese} 상세 보기`} className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-button border border-border bg-surface text-sm transition hover:border-accent hover:text-accent sm:flex">ℹ️</button>
-      <button type="button" onClick={() => onSpeak(word.kanaReading || word.japanese)} aria-label={`${word.japanese} 발음 듣기`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-button border border-border bg-surface text-sm transition hover:border-accent hover:text-accent active:scale-95">🔊</button>
+      <button
+        type="button"
+        onClick={() => onToggleFavorite(word.id)}
+        aria-label={favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-button transition hover:bg-brand/5 ${favorite ? 'text-coral' : 'text-muted'}`}
+      >
+        <Star size={18} strokeWidth={1.8} fill={favorite ? 'currentColor' : 'none'} aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => onSelect(word)}
+        aria-label={`${word.japanese} 상세 보기`}
+        className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-button border border-border bg-surface text-muted transition hover:border-brand/40 hover:text-brand sm:flex"
+      >
+        <Info size={16} strokeWidth={1.8} aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => onSpeak(word.kanaReading || word.japanese)}
+        aria-label={`${word.japanese} 발음 듣기`}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-button border border-border bg-surface text-muted transition hover:border-brand/40 hover:text-brand active:scale-95"
+      >
+        <Volume2 size={16} strokeWidth={1.8} aria-hidden />
+      </button>
       <button
         type="button"
         onClick={() => onToggleMemorized(word.id)}

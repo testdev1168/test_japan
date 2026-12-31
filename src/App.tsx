@@ -1,40 +1,34 @@
 // 앱 화면과 학습 상태 훅을 연결하는 최상위 컴포넌트
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import type { CurriculumLesson, QuizProgressActions, QuizProgressState, UserSettings } from '@/types';
+import type { CurriculumLesson, PracticeMode, QuizProgressActions, QuizProgressState, UserSettings } from '@/types';
 import { ALL_WORDS } from '@/data';
-import {
-  buildDailyPlan,
-  getCurriculum,
-  getLessonById,
-  getNextLesson,
-} from '@/data/curriculum';
-import { DashboardView } from '@/components/dashboard/DashboardView';
+import { buildDailyPlan, getCurriculum, getLessonById, getNextLesson } from '@/data/curriculum';
+import { AppHeader } from '@/components/layout/AppHeader';
 import { BottomNav } from '@/components/layout/BottomNav';
-import { SpeechErrorToast } from '@/components/ui/SpeechErrorToast';
-import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
-import { ProgressProvider } from '@/context/ProgressContext';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { TopBar } from '@/components/layout/TopBar';
-import { PageLoader } from '@/components/ui/PageLoader';
+import { DashboardView } from '@/components/dashboard/DashboardView';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { Onboarding } from '@/components/onboarding/Onboarding';
+import { PageLoader } from '@/components/ui/PageLoader';
 import { ProgressBackup } from '@/components/onboarding/ProgressBackup';
+import { ProgressProvider } from '@/context/ProgressContext';
+import { SpeechErrorToast } from '@/components/ui/SpeechErrorToast';
 import { useHashRoute } from '@/hooks/useHashRoute';
 import { useLearningSession } from '@/hooks/useLearningSession';
 import { useN5Progress } from '@/hooks/useN5Progress';
-import { useSpeechErrorNotice } from '@/hooks/useSpeechErrorNotice';
 import { useProgress } from '@/hooks/useProgress';
+import { useSpeechErrorNotice } from '@/hooks/useSpeechErrorNotice';
 import { useStudyWords } from '@/hooks/useStudyWords';
 import { getLessonStartMode } from '@/utils/daily-plan';
 import { speakJapanese } from '@/utils/tts';
 
-const KanaView = lazy(() => import('@/components/kana/KanaView').then((module) => ({ default: module.KanaView })));
-const N5HubView = lazy(() => import('@/components/n5/N5HubView').then((module) => ({ default: module.N5HubView })));
+const LearnHubView = lazy(() => import('@/components/learn/LearnHubView').then((module) => ({ default: module.LearnHubView })));
+const PracticeHubView = lazy(() => import('@/components/practice-hub/PracticeHubView').then((module) => ({ default: module.PracticeHubView })));
 const WordBookView = lazy(() => import('@/components/words/WordBookView').then((module) => ({ default: module.WordBookView })));
 const QuizView = lazy(() => import('@/components/quiz/QuizView').then((module) => ({ default: module.QuizView })));
-const PracticeHubView = lazy(() => import('@/components/practice-hub/PracticeHubView').then((module) => ({ default: module.PracticeHubView })));
 
 export default function App() {
-  const { view, n5Tab, navigate, navigateN5 } = useHashRoute();
+  const { view, learnTab, practiceTab, navigate, navigateLearn, navigatePractice } = useHashRoute();
   const { studyWords, rerollStudyWords } = useStudyWords();
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -74,7 +68,12 @@ export default function App() {
     navigate('quiz');
   }, [startSession, navigate]);
 
-  const handleStartKana = useCallback(() => navigate('kana'), [navigate]);
+  const handleStartMode = useCallback((mode: PracticeMode) => {
+    startSession(mode);
+    navigate('quiz');
+  }, [startSession, navigate]);
+
+  const handleStartKana = useCallback(() => navigateLearn('kana'), [navigateLearn]);
   const handleGoHome = useCallback(() => navigate('dashboard'), [navigate]);
 
   const handleSelectLesson = useCallback((lesson: CurriculumLesson) => {
@@ -93,6 +92,11 @@ export default function App() {
   const handleShowKoreanReadingChange = useCallback((showKoreanReading: boolean) => {
     updateSettings({ showKoreanReading });
   }, [updateSettings]);
+
+  const mistakeCount = useMemo(
+    () => ALL_WORDS.filter((word) => (progress.wordProgress[word.id]?.incorrectCount ?? 0) > 0).length,
+    [progress.wordProgress],
+  );
 
   const quizState = useMemo<QuizProgressState>(() => ({
     progress,
@@ -122,64 +126,78 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar current={view} onNavigate={navigate} onOpenSettings={() => setSettingsOpen(true)} />
-      <TopBar current={view} onOpenSettings={() => setSettingsOpen(true)} />
-
-      <main className="lg:pl-64">
-        <div className="mx-auto w-full max-w-[1200px] px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom,0px))] pt-6 lg:pb-10 lg:pt-8">
-          {view === 'dashboard' && (
-            <DashboardView
-              progress={progress}
-              todayActivity={todayActivity}
-              curriculum={curriculum}
-              dailyPlan={dailyPlan}
-              onSelectLesson={handleSelectLesson}
-              onStartDaily={handleStartDaily}
-              onStartKana={handleStartKana}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onShowKoreanReadingChange={handleShowKoreanReadingChange}
-            />
-          )}
-          <Suspense fallback={<PageLoader />}>
-            {view === 'n5' && (
-              <N5HubView
-                progress={n5Progress}
-                actions={n5Actions}
-                showKoreanReading={progress.settings.showKoreanReading}
-                onShowKoreanReadingChange={handleShowKoreanReadingChange}
-                activeTab={n5Tab}
-                onTabChange={navigateN5}
-              />
-            )}
-            {view === 'words' && (
-              <WordBookView
+      <div className="lg:pl-64">
+        <AppHeader
+          level={progress.settings.level}
+          streak={progress.streak}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        <main>
+          <div className="mx-auto w-full max-w-[1200px] px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom,0px))] pt-4 lg:pb-10">
+            {view === 'dashboard' && (
+              <DashboardView
                 progress={progress}
-                initialCategory={null}
-                onToggleMemorized={toggleMemorized}
-                onToggleFavorite={toggleFavorite}
-                onSpeak={speakJapanese}
+                todayActivity={todayActivity}
+                curriculum={curriculum}
+                dailyPlan={dailyPlan}
+                onSelectLesson={handleSelectLesson}
+                onStartDaily={handleStartDaily}
+                onStartKana={handleStartKana}
+                onStartMistakes={() => handleStartMode('mistakes')}
                 onShowKoreanReadingChange={handleShowKoreanReadingChange}
               />
             )}
-            {view === 'quiz' && (
-              <ErrorBoundary title="학습 세션을 표시하지 못했어요" onHome={handleGoHome}>
-                <ProgressProvider state={quizState} actions={quizActions}>
-                  <QuizView />
-                </ProgressProvider>
-              </ErrorBoundary>
-            )}
-            {view === 'kana' && (
-              <ErrorBoundary title="가나 학습을 표시하지 못했어요" onHome={handleGoHome}>
-                <KanaView onRecordPractice={recordKanaPractice} />
-              </ErrorBoundary>
-            )}
-            {view === 'practice' && (
-              <ErrorBoundary title="연습 화면을 표시하지 못했어요" onHome={handleGoHome}>
-                <PracticeHubView onRecordKanaPractice={recordKanaPractice} />
-              </ErrorBoundary>
-            )}
-          </Suspense>
-        </div>
-      </main>
+            <Suspense fallback={<PageLoader />}>
+              {view === 'learn' && (
+                <ErrorBoundary title="학습 화면을 표시하지 못했어요" onHome={handleGoHome}>
+                  <LearnHubView
+                    activeTab={learnTab}
+                    onTabChange={navigateLearn}
+                    n5Progress={n5Progress}
+                    n5Actions={n5Actions}
+                    showKoreanReading={progress.settings.showKoreanReading}
+                    onShowKoreanReadingChange={handleShowKoreanReadingChange}
+                    onRecordKanaPractice={recordKanaPractice}
+                  />
+                </ErrorBoundary>
+              )}
+              {view === 'practice' && (
+                <ErrorBoundary title="연습 화면을 표시하지 못했어요" onHome={handleGoHome}>
+                  <PracticeHubView
+                    activeTab={practiceTab}
+                    onTabChange={navigatePractice}
+                    progress={progress}
+                    n5Progress={n5Progress}
+                    n5Actions={n5Actions}
+                    dailyPlan={dailyPlan}
+                    activeLesson={activeLesson}
+                    mistakeCount={mistakeCount}
+                    onStartDaily={handleStartDaily}
+                    onStartMode={handleStartMode}
+                  />
+                </ErrorBoundary>
+              )}
+              {view === 'words' && (
+                <WordBookView
+                  progress={progress}
+                  initialCategory={null}
+                  onToggleMemorized={toggleMemorized}
+                  onToggleFavorite={toggleFavorite}
+                  onSpeak={speakJapanese}
+                  onShowKoreanReadingChange={handleShowKoreanReadingChange}
+                />
+              )}
+              {view === 'quiz' && (
+                <ErrorBoundary title="학습 세션을 표시하지 못했어요" onHome={handleGoHome}>
+                  <ProgressProvider state={quizState} actions={quizActions}>
+                    <QuizView />
+                  </ProgressProvider>
+                </ErrorBoundary>
+              )}
+            </Suspense>
+          </div>
+        </main>
+      </div>
 
       <BottomNav current={view} onNavigate={navigate} />
       <SpeechErrorToast open={speechErrorOpen} onDismiss={dismissSpeechError} />
