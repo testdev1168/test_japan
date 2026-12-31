@@ -1,5 +1,24 @@
 # 개발 작업 기록
 
+## 2026-12-31 — 단어장 행·카테고리 칩 톤 정리
+
+### 1. 작업 요약
+
+- 숙지한 단어의 행에 깔리던 초록 배경을 없애 모든 행을 흰 카드(`bg-surface`)로 통일했습니다. 숙지 상태는 초록 체크 버튼과 `숙지` 칩으로만 표시합니다.
+- 카테고리 칩의 회색 톤(`bg-brand/5`)을 베이지 칩으로 바꿨습니다. `Badge`에 `sand` 톤(`bg-background` + `border-border`)을 추가하고, 단어장 리스트 행·카드·상세에서 카테고리 칩이 같은 톤을 쓰도록 맞췄습니다.
+
+### 2. 수정 파일
+
+- `src/components/ui/Badge.tsx` — `sand` 톤 추가
+- `src/components/words/WordListItem.tsx`, `WordCard.tsx` — 숙지 행 배경 제거, 카테고리 칩을 `sand` 톤으로 변경
+- `src/components/words/WordDetail.tsx` — 카테고리 칩을 `sand` 톤으로 변경
+
+### 3. 검증 결과
+
+- `npm test` — **151/151 테스트 통과**
+- `npm run build` — TypeScript·Vite·PWA 빌드 성공
+- 빌드 결과물을 브라우저(Chromium)로 띄워 단어장 화면을 390px·1280px에서 촬영해 흰 행·베이지 칩·숙지 상태 표시를 확인했습니다.
+
 ## 2026-12-31 — 정보 구조(IA)·UX 리팩터링
 
 ### 1. 작업 요약

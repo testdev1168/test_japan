@@ -26,10 +26,10 @@ export function WordCard({
   showKoreanReading,
 }: WordCardProps) {
   return (
-    <Card className={`flex flex-col gap-3 p-4 ${memorized ? 'border-success/50 bg-success/5' : ''}`}>
+    <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between">
         <div className="flex gap-1">
-          <Badge tone={memorized ? 'success' : 'muted'}>{memorized ? '숙지' : word.category}</Badge>
+          <Badge tone={memorized ? 'success' : 'sand'}>{memorized ? '숙지' : word.category}</Badge>
           <button
             type="button"
             onClick={() => onToggleFavorite(word.id)}

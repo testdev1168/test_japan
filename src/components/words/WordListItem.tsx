@@ -24,7 +24,7 @@ export function WordListItem({
   showKoreanReading,
 }: WordListItemProps) {
   return (
-    <div className={`flex items-center gap-2 rounded-card border border-border bg-surface px-3 py-2 transition ${memorized ? 'border-success/50 bg-success/5' : ''}`}>
+    <div className="flex items-center gap-2 rounded-card border border-border bg-surface px-3 py-2 transition">
       <button type="button" onClick={() => onSelect(word)} className="min-w-0 flex-1 text-left">
         <span className="flex items-baseline gap-1.5">
           <span className="font-jp truncate text-base font-bold">{word.japanese}</span>
@@ -35,7 +35,7 @@ export function WordListItem({
         <span className="block truncate text-xs font-semibold">{word.meaning}</span>
         <span className="block truncate text-[10px] text-muted">{showKoreanReading && <>{word.reading} · </>}<span className="italic">{word.romaji}</span></span>
       </button>
-      <Badge tone={memorized ? 'success' : 'muted'} className="hidden shrink-0 sm:inline-flex">{memorized ? '숙지' : word.category}</Badge>
+      <Badge tone={memorized ? 'success' : 'sand'} className="hidden shrink-0 sm:inline-flex">{memorized ? '숙지' : word.category}</Badge>
       <button
         type="button"
         onClick={() => onToggleFavorite(word.id)}
