@@ -38,6 +38,47 @@ test('대시보드와 단어 카드 화면은 필수 UI를 렌더링한다', asy
     assert.ok(dashboardHtml.includes(text), text);
   }
 
+  const stageCurriculum = curriculumModule.getCurriculum('stages');
+  const stagePlan = curriculumModule.buildDailyPlan(
+    dataModule.ALL_WORDS,
+    progress,
+    stageCurriculum,
+    stageCurriculum[0].lessons[0],
+    '2026-01-01',
+  );
+  const stageHtml = renderToString(createElement(dashboardModule.DashboardView, {
+    progress,
+    todayActivity: progressModule.emptyDailyActivity(),
+    curriculum: stageCurriculum,
+    dailyPlan: stagePlan,
+    onSelectLesson: () => {},
+    onStartDaily: () => {},
+    onStartKana: () => {},
+    onOpenSettings: () => {},
+    onShowKoreanReadingChange: () => {},
+  }));
+  for (const text of ['오늘의 레슨', '인사와 첫 만남 1단계', '학습 시작']) {
+    assert.ok(stageHtml.includes(text), text);
+  }
+
+  const [hubModule, conversationModule, kanjiModule] = await Promise.all([
+    server.ssrLoadModule('/src/components/practice-hub/PracticeHubView.tsx'),
+    server.ssrLoadModule('/src/components/conversations/ConversationView.tsx'),
+    server.ssrLoadModule('/src/components/kanji/KanjiView.tsx'),
+  ]);
+  const hubHtml = renderToString(createElement(hubModule.PracticeHubView, { onRecordKanaPractice: () => {} }));
+  for (const text of ['드릴', '회화', '한자', '연습 드릴', '숫자·시·분 읽기', '조수사', '지시어', '형용사 활용', '가나 변환', '받아쓰기', '시작하기']) {
+    assert.ok(hubHtml.includes(text), text);
+  }
+  const conversationHtml = renderToString(createElement(conversationModule.ConversationView));
+  for (const text of ['회화', '처음 만났을 때', '가게에서', '열기']) {
+    assert.ok(conversationHtml.includes(text), text);
+  }
+  const kanjiHtml = renderToString(createElement(kanjiModule.KanjiView, { onRecordPractice: () => {} }));
+  for (const text of ['한자', '읽기 확인', '기초 한자']) {
+    assert.ok(kanjiHtml.includes(text), text);
+  }
+
   const studyHtml = renderToString(createElement(studyModule.WordStudySession, {
     words: [dataModule.ALL_WORDS[0]],
     progress,

@@ -116,6 +116,8 @@ export const GRAMMAR_PARTICLES: GrammarLesson[] = [
     questions: [
       { id: 'g-ga-1', prompt: 'ねこ（　）います。', options: ['が', 'を', 'で'], answer: 'が', explanation: '존재하는 대상 앞에는 が를 사용합니다.' },
       { id: 'g-ga-2', prompt: 'あめ（　）ふっています。', options: ['が', 'を', 'に'], answer: 'が', explanation: '내리는 주체인 비를 나타내므로 が가 옵니다.' },
+      { id: 'g-ga-3', prompt: 'すしは高い（　）おいしいです。', options: ['が', 'を', 'に', 'で'], answer: 'が', explanation: '앞뒤가 반대되는 내용을 이을 때 が를 씁니다. 「비싸지만 맛있습니다」의 역접입니다.' },
+      { id: 'g-ga-4', prompt: '「今日は天気がいいです」の が はどんな働きですか。', options: ['주어를 나타낸다', '역접을 나타낸다', '목적어를 나타낸다', '장소를 나타낸다'], answer: '주어를 나타낸다', explanation: '「날씨가」처럼 서술의 주체를 가리킬 때는 주격 が입니다. 같은 が라도 문장에 따라 역접이 됩니다.' },
     ],
     reviewStatus: 'ai_draft',
   },
@@ -129,6 +131,8 @@ export const GRAMMAR_PARTICLES: GrammarLesson[] = [
     questions: [
       { id: 'g-kara-1', prompt: '九時（　）五時（　）はたらきます。', options: ['から・まで', 'まで・から', 'に・で'], answer: 'から・まで', explanation: '시작 시각에는 から, 끝 시각에는 まで를 사용합니다.' },
       { id: 'g-kara-2', prompt: 'とうきょう（　）おおさか（　）いきます。', options: ['から・まで', 'まで・から', 'で・に'], answer: 'から・まで', explanation: '출발점과 도착점의 범위는 から・まで로 나타냅니다.' },
+      { id: 'g-kara-3', prompt: 'この店は有名（　）、人が多いです。', options: ['だから', 'から', 'まで', 'ので'], answer: 'だから', explanation: 'な형용사 뒤에서 이유를 이을 때는 だから를 씁니다. 「유명하기 때문에」라는 뜻입니다.' },
+      { id: 'g-kara-4', prompt: '「図書館は九時からです」の から の意味はどれですか。', options: ['〜부터 (시작)', '〜때문에 (이유)', '〜까지 (끝)', '〜에서 (장소)'], answer: '〜부터 (시작)', explanation: '시각 앞의 から는 시작점을 뜻합니다. 이유를 나타내는 から는 문장 끝에 결과가 이어집니다.' },
     ],
     reviewStatus: 'ai_draft',
   },

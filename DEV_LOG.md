@@ -1,5 +1,77 @@
 # 개발 작업 기록
 
+## 2026-12-31 — 연습 드릴·회화·한자 확장
+
+### 1. 작업 요약
+
+- 기존 앱에 없던 초급 연습 영역을 `연습` 화면 하나로 묶고, 드릴·회화·한자 세 탭을 추가했습니다.
+- 드릴 6종을 새로 만들었습니다. 숫자·시·분(22문항), 조수사(51문항), 지시어 こそあど(16문항), 형용사 활용(48문항), 가나 변환(16문항), 받아쓰기(12문항)로 총 165문항입니다. 보기 배치는 결정적이라 같은 문제가 항상 같은 순서로 나옵니다.
+- 시·분·조수사는 불규칙 읽기(4時=よじ, 9時=くじ, 1分=いっぷん, 1人=ひとり, 20歳=はたち)를 문제로 만들고, 접고 펼 수 있는 참고 표를 함께 두었습니다.
+- 지시어는 こ·そ·あ·ど × 명사 수식·사물·장소·방향 4×4 표와 문장 채우기 문제로 구성했습니다.
+- 형용사 활용은 い·な형용사 활용 규칙을 함수로 두고 `いい → よくない` 같은 불규칙을 예외로 처리했습니다.
+- 받아쓰기는 음성 → 히라가나·로마자·표기 입력을 모두 정답으로 인정하고, 공백·대소문자·가운뎃점을 정규화해 채점합니다.
+- 회화 6개를 추가했습니다(인사·자기소개·가게·식당·길 묻기·가족 소개). 문장별 TTS, 한국어 해석 토글, 내용 확인 문제를 제공합니다.
+- 기초 한자 20자를 음독·훈독·획수·예시 단어와 함께 추가하고, 읽기 문제 39문항과 빈 캔버스 따라 쓰기·채점을 연결했습니다. 획순 안내 데이터는 없어 화면에 그 사실을 표시합니다.
+- 조사 다의 용법을 문법 문제로 보강했습니다. `が`(주어/역접), `から`(시작/이유) 각 2문항을 추가해 문법 문제가 40 → 44문항이 되었습니다.
+- 하단 메뉴 열 수를 `grid-cols-5` 고정에서 메뉴 개수 기반 계산으로 바꿔, 항목이 늘어도 레이아웃이 깨지지 않게 했습니다.
+
+### 2. 수정 파일
+
+- `src/types/drill.ts`, `src/utils/drill.ts`, `src/hooks/useDrill.ts` — 드릴 타입·보기 배치·채점·세션 상태 (신규)
+- `src/data/drills/{numbers,counters,demonstratives,conjugations,kana,dictation,index}.ts` — 드릴 6종 데이터 (신규)
+- `src/data/conversations.ts`, `src/data/kanji.ts` — 회화 6개·한자 20자 (신규)
+- `src/components/practice-hub/PracticeHubView.tsx`, `src/components/drills/*`, `src/components/conversations/ConversationView.tsx`, `src/components/kanji/KanjiView.tsx` — 연습 화면 (신규)
+- `src/components/layout/menu.ts`, `src/components/layout/BottomNav.tsx`, `src/App.tsx` — `practice` 뷰와 동적 하단 메뉴
+- `src/data/n5/grammar-particles.ts` — 조사 다의 용법 4문항 추가
+- `tests/drills.test.ts`, `tests/practice-content.test.ts` (신규), `tests/n5-content.test.ts`, `tests/menu.test.ts`, `tests/components-smoke.test.ts`
+- `README.md`, `DEV_LOG.md`
+
+### 3. 검증 결과
+
+- `npm test` — **151/151 테스트 통과** (기존 136 + 단계별 코스 5 + 드릴·연습 10)
+- `npm run build` — TypeScript·Vite·PWA 빌드 성공, 메인 JS **327.47KB**(gzip 95.95KB), `PracticeHubView` 청크 **33.41KB**(gzip 10.27KB)
+- `npm run qa:integrity` — `valid: true`, 오류 0건
+- Vite SSR — 연습 허브(드릴 목록), 회화 목록, 한자 목록이 각각 필수 텍스트를 렌더링하는지 확인
+
+### 4. 주의사항
+
+- 드릴·회화·한자 진행도는 저장하지 않습니다. 세션을 닫으면 점수가 사라지며, 기존 `jp-vocab-progress-v3`·`jp-vocab-n5-progress-v1` 저장 구조는 건드리지 않았습니다.
+- 한자 쓰기 채점은 가나 필기 채점기를 그대로 사용합니다. 글자 모양 비교라 획순·필순 정확도는 평가하지 않으며, 획순 안내 데이터는 아직 없습니다.
+- 받아쓰기는 브라우저 일본어 TTS에 의존합니다. 음성이 없으면 기존 공통 TTS 실패 안내가 표시됩니다.
+- 회화·한자·드릴 예문과 해설은 앱 어휘로 새로 작성했고, 원어민 검수는 거치지 않았습니다.
+
+## 2026-12-31 — 주제별 10단계 학습 순서(단계별 코스) 추가
+
+### 1. 작업 요약
+
+- 주제별 10단계로 기초 단어를 밟는 `단계별 코스` 학습 목표를 추가했습니다. 01단계 인사와 첫 만남부터 10단계 부사와 남은 표현까지, 453개 단어가 단계마다 정확히 한 번씩 배치됩니다.
+- 단계 정의(`src/data/learning-stages.ts`)는 단어 id 목록이 아니라 카테고리·품사 조건만 담습니다. `getStageCurriculum`이 `ALL_WORDS`를 조건으로 걸러 단계를 채우므로, 단어를 추가하면 해당 단계에 자동으로 들어갑니다.
+- 어느 단계 조건에도 맞지 않는 단어는 카테고리별 `<카테고리> 보충` 단위로 이어 붙여 학습에서 빠지지 않게 했습니다.
+- 기존 4개 목표(jlpt·travel·daily·foundation)의 커리큘럼 결과는 레슨 id와 제목까지 동일하게 유지했습니다. 레슨 생성 로직만 `buildLessonGroup`으로 공통화했습니다.
+- `LearningGoal`에 `stages`를 추가하고 저장 데이터 검증의 허용 목표 목록에도 함께 넣었습니다.
+
+### 2. 수정 파일
+
+- `src/data/learning-stages.ts` — 10단계 주제·학습 포인트·카테고리/품사 조건 (신규)
+- `src/data/curriculum.ts` — `단계별 코스` 목표, `buildLessonGroup`, `matchesStage`, `getStageCurriculum`
+- `src/types/index.ts`, `src/utils/progress-validation.ts` — `stages` 목표 추가
+- `tests/learning-stages.test.ts` — 10단계 순서·규칙 계산·단어 1회 배치 회귀 테스트 (신규)
+- `tests/components-smoke.test.ts` — 단계별 코스 대시보드 SSR 렌더링 확인
+- `README.md`, `DEV_LOG.md`
+
+### 3. 검증 결과
+
+- `npm test` — **141/141 테스트 통과** (기존 136 + 신규 5)
+- `npm run build` — TypeScript·Vite·PWA 빌드 성공, 메인 JS **327.04KB**(gzip 95.84KB, 이전 324.22KB)
+- `npm run qa:integrity` — `valid: true`, 오류 0건
+- 단계 데이터 점검 — 미배치 단어 0건, 단계 간 중복 배치 0건, 규칙 계산 단어 수와 실제 배치 수 일치
+
+### 4. 주의사항
+
+- 10단계 주제와 순서는 앱이 자체적으로 정한 것입니다. 단계별 단어는 카테고리·품사 조건으로 계산되므로, 단계 순서나 조건을 바꾸면 배치가 즉시 달라집니다.
+- 단계 구성에 대한 원어민·전문가 검수는 하지 않았습니다. 조정은 `src/data/learning-stages.ts` 한 파일에서 합니다.
+- 단계 정의는 조건만 담아 메인 번들 증가가 약 2.8KB로 작습니다. 더 줄이려면 목표 전환 시점의 지연 로딩으로 분리할 수 있습니다.
+
 ## 2026-12-22 — 오류 복구·백업 검증 보강
 
 ### 1. 작업 요약

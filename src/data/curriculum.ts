@@ -10,7 +10,9 @@ import type {
 } from '../types/index.ts';
 import { todayKey } from '../utils/date.ts';
 import { getDueWords } from '../utils/srs.ts';
-import { ALL_WORDS, wordsByCategory } from './index.ts';
+import { ALL_WORDS, CATEGORIES, wordsByCategory } from './index.ts';
+import type { LearningStage, StageSource } from './learning-stages.ts';
+import { LEARNING_STAGES } from './learning-stages.ts';
 
 export const LESSON_SIZE = 10;
 
@@ -21,6 +23,13 @@ export const GOAL_OPTIONS: Array<{
   icon: string;
   categories: Category[];
 }> = [
+  {
+    value: 'stages',
+    label: '단계별 코스',
+    description: '주제별 10단계로 기초 단어를 차례대로 배워요.',
+    icon: '🧭',
+    categories: ['인사·표현', '숫자·수량', '날짜·시간', '일상·사물', '기타', '장소·여행', '형용사', '동사', '음식', '가족', '동물'],
+  },
   {
     value: 'jlpt',
     label: 'JLPT N5 정복',
@@ -77,23 +86,79 @@ export function getGoalDetails(goal: LearningGoal) {
   return GOAL_OPTIONS.find((option) => option.value === goal) ?? GOAL_OPTIONS[0];
 }
 
+function buildLessonGroup(
+  idPrefix: string,
+  category: Category,
+  titlePrefix: string,
+  wordIds: string[],
+): CurriculumLesson[] {
+  const lessons: CurriculumLesson[] = [];
+  for (let offset = 0; offset < wordIds.length; offset += LESSON_SIZE) {
+    const index = Math.floor(offset / LESSON_SIZE) + 1;
+    lessons.push({
+      id: `${idPrefix}-${index}`,
+      category,
+      index,
+      title: `${titlePrefix} ${index}단계`,
+      wordIds: wordIds.slice(offset, offset + LESSON_SIZE),
+    });
+  }
+  return lessons;
+}
+
+function matchesStage(
+  word: Word,
+  sources: LearningStage['sources'],
+): StageSource | undefined {
+  return sources.find((source) => (
+    source.category === word.category
+    && (!source.partsOfSpeech || source.partsOfSpeech.includes(word.partOfSpeech))
+  ));
+}
+
+function getStageCurriculum(): CurriculumUnit[] {
+  const assigned = new Set<string>();
+  const units: CurriculumUnit[] = [];
+
+  for (const stage of LEARNING_STAGES) {
+    const words = ALL_WORDS.filter((word) => !assigned.has(word.id) && matchesStage(word, stage.sources));
+    words.forEach((word) => assigned.add(word.id));
+    if (words.length === 0) continue;
+    const title = `${String(stage.order).padStart(2, '0')}단계 ${stage.title}`;
+    units.push({
+      category: words[0].category,
+      title,
+      description: stage.focus.join(' · '),
+      lessons: buildLessonGroup(stage.id, words[0].category, stage.title, words.map((word) => word.id)),
+    });
+  }
+
+  for (const category of CATEGORIES) {
+    const wordIds = ALL_WORDS.filter((word) => word.category === category && !assigned.has(word.id)).map((word) => word.id);
+    if (wordIds.length === 0) continue;
+    wordIds.forEach((wordId) => assigned.add(wordId));
+    units.push({
+      category,
+      title: `${category} 보충`,
+      description: '단계별 코스에 담기지 않은 단어를 모아 둔 보충 단계',
+      lessons: buildLessonGroup(`stage-extra-${category}`, category, `${category} 보충`, wordIds),
+    });
+  }
+
+  return units;
+}
+
 export function getCurriculum(goal: LearningGoal): CurriculumUnit[] {
+  if (goal === 'stages') return getStageCurriculum();
   const { categories } = getGoalDetails(goal);
   return categories.map((category) => {
     const words = wordsByCategory(category);
-    const lessons: CurriculumLesson[] = [];
-    for (let offset = 0; offset < words.length; offset += LESSON_SIZE) {
-      const lessonWords = words.slice(offset, offset + LESSON_SIZE);
-      const index = Math.floor(offset / LESSON_SIZE) + 1;
-      lessons.push({
-        id: `${category}-${index}`,
-        category,
-        index,
-        title: `${category} ${index}단계`,
-        wordIds: lessonWords.map((word) => word.id),
-      });
-    }
-    return { category, title: category, description: UNIT_DESCRIPTIONS[category], lessons };
+    return {
+      category,
+      title: category,
+      description: UNIT_DESCRIPTIONS[category],
+      lessons: buildLessonGroup(category, category, `${category}`, words.map((word) => word.id)),
+    };
   }).filter((unit) => unit.lessons.length > 0);
 }
 
