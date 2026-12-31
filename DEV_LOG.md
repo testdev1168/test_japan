@@ -1,23 +1,30 @@
 # 개발 작업 기록
 
-## 2026-12-31 — 단어장 행·카테고리 칩 톤 정리
+## 2026-12-31 — 단어장 화면 시안 반영
 
 ### 1. 작업 요약
 
-- 숙지한 단어의 행에 깔리던 초록 배경을 없애 모든 행을 흰 카드(`bg-surface`)로 통일했습니다. 숙지 상태는 초록 체크 버튼과 `숙지` 칩으로만 표시합니다.
-- 카테고리 칩의 회색 톤(`bg-brand/5`)을 베이지 칩으로 바꿨습니다. `Badge`에 `sand` 톤(`bg-background` + `border-border`)을 추가하고, 단어장 리스트 행·카드·상세에서 카테고리 칩이 같은 톤을 쓰도록 맞췄습니다.
+- 단어장 상단을 시안 구조로 다시 잡았습니다. `단어장` 제목 + `N단어` 카운트를 왼쪽에, `한글 발음` 스위치를 오른쪽에 두고, 검색창과 `필터` 버튼을 한 줄로 배치했습니다.
+- 보기 전환은 트랙형 세그먼트 컨트롤(`리스트`·`카드`)로 바꾸고, 페이지 이동은 테두리 없는 화살표 + `1 / 23` 표기로 정리했습니다. 시안에 없던 `기초 규칙` 버튼은 단어장에서 제거했습니다(가나 화면·홈 퀵 메뉴에서 계속 열 수 있습니다).
+- 리스트 행에 단어 이모지를 담은 베이지 타일을 넣고, 일본어는 크게·뜻과 발음은 회색 계층으로 맞췄습니다. 별·스피커는 테두리 없는 아이콘 버튼으로, 숙지 체크는 얇은 원형 버튼으로 시안과 같게 다듬었습니다.
+- 숙지한 단어 행의 초록 배경을 없애 모든 행을 흰 카드(`bg-surface`)로 통일하고, 카테고리 칩은 `Badge`의 새 `sand` 톤(베이지)으로 바꿨습니다. 숙지 상태는 초록 체크와 `숙지` 칩으로만 표시합니다.
+- `KoreanReadingToggle`은 알약 테두리와 `ON/OFF` 텍스트를 걷어내고 라벨 + 스위치만 남겼습니다. 단어장에서는 라벨을 `한글 발음`으로 줄여 씁니다.
 
 ### 2. 수정 파일
 
+- `src/components/words/WordBookView.tsx` — 제목·카운트·토글 헤더, 검색 + `필터` 버튼, 기초 규칙 시트 제거
+- `src/components/words/WordViewControls.tsx` — 트랙형 세그먼트, 화살표 페이지 이동, `기초 규칙` 버튼 제거
+- `src/components/words/WordListItem.tsx` — 이모지 타일, 타이포 계층, 아이콘 버튼 정리
+- `src/components/words/WordCard.tsx` — 이모지 타일과 카테고리·숙지 칩 분리
+- `src/components/words/WordDetail.tsx` — 카테고리 칩 `sand` 톤
 - `src/components/ui/Badge.tsx` — `sand` 톤 추가
-- `src/components/words/WordListItem.tsx`, `WordCard.tsx` — 숙지 행 배경 제거, 카테고리 칩을 `sand` 톤으로 변경
-- `src/components/words/WordDetail.tsx` — 카테고리 칩을 `sand` 톤으로 변경
+- `src/components/ui/KoreanReadingToggle.tsx` — 라벨 + 스위치 형태로 단순화
 
 ### 3. 검증 결과
 
 - `npm test` — **151/151 테스트 통과**
 - `npm run build` — TypeScript·Vite·PWA 빌드 성공
-- 빌드 결과물을 브라우저(Chromium)로 띄워 단어장 화면을 390px·1280px에서 촬영해 흰 행·베이지 칩·숙지 상태 표시를 확인했습니다.
+- 빌드 결과물을 Chromium(Playwright)으로 띄워 390px·1280px에서 리스트/카드 보기, 숙지 표시, 필터 시트를 촬영해 확인했고, 390px에서 행 텍스트가 잘리지 않는지(`scrollWidth` 비교)까지 확인했습니다.
 
 ## 2026-12-31 — 정보 구조(IA)·UX 리팩터링
 

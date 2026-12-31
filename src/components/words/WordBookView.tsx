@@ -1,4 +1,4 @@
-// 단어장 — 검색·필터 버튼·한글 발음 토글만 상단에 두고, 상세 필터는 바텀시트로 분리한다
+// 단어장 — 제목·검색·필터 버튼·한글 발음 토글만 상단에 두고, 상세 필터는 바텀시트로 분리한다
 import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import type { Category, UserProgress, Word } from '@/types';
@@ -8,7 +8,6 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { KoreanReadingToggle } from '@/components/ui/KoreanReadingToggle';
-import { PronunciationCheatSheet } from '@/components/kana/PronunciationCheatSheet';
 import { WordCard } from './WordCard';
 import { WordDetail } from './WordDetail';
 import { WordListItem } from './WordListItem';
@@ -41,7 +40,6 @@ export function WordBookView({
   onShowKoreanReadingChange,
 }: WordBookViewProps) {
   const [viewMode, setViewMode] = useState<WordViewMode>('list');
-  const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
   const memorizedIdSet = useMemo(() => new Set(progress.memorizedWordIds), [progress.memorizedWordIds]);
@@ -55,7 +53,6 @@ export function WordBookView({
     setState,
     query,
     setQuery,
-    totalCount,
     filteredCount,
     page,
     totalPages,
@@ -92,24 +89,33 @@ export function WordBookView({
   return (
     <>
       <div className="mx-auto max-w-3xl space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2">
+            <h1 className="text-2xl font-bold text-ink">단어장</h1>
+            <span className="text-sm font-semibold text-muted">{filteredCount}단어</span>
+          </div>
+          <KoreanReadingToggle label="한글 발음" checked={progress.settings.showKoreanReading} onChange={onShowKoreanReadingChange} />
+        </div>
+
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search size={16} strokeWidth={1.8} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
+            <Search size={18} strokeWidth={1.6} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="일본어 · 가나 · 뜻 · 로마자 검색"
+              placeholder="일본어·뜻·발음 검색"
               aria-label="단어 검색"
-              className="min-h-11 w-full rounded-button border border-border bg-surface pl-9 pr-3 text-sm text-ink outline-none focus:border-brand"
+              className="min-h-11 w-full rounded-button border border-border bg-surface pl-10 pr-3 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-brand"
             />
           </div>
           <button
             type="button"
             onClick={() => setFilterOpen(true)}
             aria-label={`필터 열기${activeFilterCount > 0 ? `, ${activeFilterCount}개 적용됨` : ''}`}
-            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-button border border-border bg-surface text-muted transition hover:border-brand/40 hover:text-brand"
+            className="relative flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-button border border-border bg-surface px-3.5 text-sm font-bold text-ink transition hover:border-brand/40 hover:text-brand"
           >
-            <SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden />
+            <SlidersHorizontal size={16} strokeWidth={1.8} aria-hidden />
+            필터
             {activeFilterCount > 0 && (
               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-badge bg-coral-ink px-1 text-[10px] font-bold text-white">
                 {activeFilterCount}
@@ -118,20 +124,12 @@ export function WordBookView({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <KoreanReadingToggle checked={progress.settings.showKoreanReading} onChange={onShowKoreanReadingChange} />
-          <span className="text-xs text-muted">
-            전체 {totalCount}개 중 {filteredCount}개 · {page}/{totalPages}
-          </span>
-        </div>
-
         <WordViewControls
           viewMode={viewMode}
           page={page}
           totalPages={totalPages}
           onViewModeChange={setViewMode}
           onPageChange={goToPage}
-          onOpenCheatSheet={() => setCheatSheetOpen(true)}
         />
 
         {words.length === 0 ? (
@@ -141,7 +139,7 @@ export function WordBookView({
             {currentPageWords.map(renderWord)}
           </div>
         ) : (
-          <div className="flex flex-col gap-2">{currentPageWords.map(renderWord)}</div>
+          <div className="flex flex-col gap-3">{currentPageWords.map(renderWord)}</div>
         )}
       </div>
 
@@ -218,7 +216,6 @@ export function WordBookView({
           showKoreanReading={progress.settings.showKoreanReading}
         />
       )}
-      <PronunciationCheatSheet open={cheatSheetOpen} onClose={() => setCheatSheetOpen(false)} />
     </>
   );
 }
