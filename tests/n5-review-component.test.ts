@@ -11,8 +11,8 @@ const cleanHtml = (html: string) => html.replace(/<!--.*?-->/g, '');
 test('N5 통합 오답 탭은 문법과 최신 모의시험 문제 수와 시작 버튼을 보여준다', async (context) => {
   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   context.after(() => server.close());
-  const [hubModule, reviewModule] = await Promise.all([
-    server.ssrLoadModule('/src/components/n5/N5HubView.tsx'),
+  const [reviewViewModule, reviewModule] = await Promise.all([
+    server.ssrLoadModule('/src/components/n5/N5WrongReviewView.tsx'),
     server.ssrLoadModule('/src/utils/n5-review.ts'),
   ]);
   const progress = {
@@ -33,16 +33,9 @@ test('N5 통합 오답 탭은 문법과 최신 모의시험 문제 수와 시작
   };
   const questions = reviewModule.getN5ReviewQuestions(progress);
   assert.equal(questions.length, 2);
-  const html = cleanHtml(renderToString(createElement(hubModule.N5HubView, {
-    progress,
-    actions: {
-      completeGrammarLesson: () => {}, recordGrammarAnswer: () => true,
-      completeReadingPassage: () => {}, saveMockExamResult: () => {},
-    },
-    showKoreanReading: true,
-    onShowKoreanReadingChange: () => {},
-    activeTab: 'review',
-    onTabChange: () => {},
+  const html = cleanHtml(renderToString(createElement(reviewViewModule.N5WrongReviewView, {
+    questions,
+    onRecordGrammarAnswer: () => true,
   })));
   for (const text of ['통합 오답 복습', '문법 오답', '최신 모의시험 오답', '오답 2문제 풀기', '가장 최근 모의시험']) {
     assert.ok(html.includes(text), text);

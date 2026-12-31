@@ -9,85 +9,80 @@ interface KanaChartProps {
   onScriptChange: (s: Script) => void;
 }
 
-const SCRIPT_TABS: Array<{ key: Script; label: string }> = [
-  { key: 'hiragana', label: '히라가나 표' },
-  { key: 'katakana', label: '가타카나 표' },
+const SCRIPT_TABS: Array<{ id: Script; label: string }> = [
+  { id: 'hiragana', label: '히라가나 표' },
+  { id: 'katakana', label: '가타카나 표' },
 ];
 
-/** 가나 표 — 앱 디자인 토큰 기준. 셀 클릭 시 발음 재생. 헤더에 표 전환 탭 포함 */
+/** 가나 표 — 5개 단을 균등 배치하고 표 밖 글자(ん)는 아래 줄에 따로 표시한다 */
 export function KanaChart({ chars, script, onScriptChange }: KanaChartProps) {
+  const extras = chars.filter((char) => char.col === '');
+
+  const renderCell = (cell: KanaChar) => (
+    <button
+      type="button"
+      onClick={() => speakJapanese(cell.kana)}
+      className="flex min-h-11 w-full flex-col items-center justify-center rounded-button border border-border bg-surface py-1 shadow-card transition hover:border-brand/40 hover:bg-brand/5 active:scale-95"
+      aria-label={`${cell.kana} 발음 듣기`}
+    >
+      <span className="font-jp text-lg font-bold leading-none text-ink">{cell.kana}</span>
+      <span className="mt-1 rounded-[0.35rem] text-[10px] font-semibold text-muted">[{cell.ko}]</span>
+    </button>
+  );
+
   return (
-    <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
-      <div className="flex border-b border-border bg-brand p-1.5 gap-1.5">
-        {SCRIPT_TABS.map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => onScriptChange(tab.key)}
-            className={`flex-1 rounded-badge px-3 py-2 text-sm font-bold transition ${
-              script === tab.key
-                ? 'bg-white/20 text-white'
-                : 'text-white/60 hover:text-white'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+    <section className="space-y-3">
+      <div className="rounded-card bg-brand-soft p-1">
+        <div className="grid grid-cols-2 gap-1">
+          {SCRIPT_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onScriptChange(tab.id)}
+              aria-pressed={script === tab.id}
+              className={`min-h-11 rounded-button text-sm font-bold transition ${
+                script === tab.id ? 'bg-brand text-white shadow-card' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="overflow-x-auto p-2 sm:p-3">
-        <table className="w-full min-w-0 border-collapse text-center sm:min-w-[420px]">
+
+      <div className="overflow-hidden rounded-card border border-border bg-surface p-2 shadow-card">
+        <table className="w-full table-fixed border-collapse text-center">
           <thead>
             <tr>
-              <th className="w-10 px-0.5 py-1.5 text-[10px] font-bold text-muted sm:w-16 sm:px-1 sm:py-2 sm:text-xs">행</th>
+              <th className="w-9 py-2 text-[10px] font-bold text-muted">행</th>
               {KANA_COLS.map((col) => (
-                <th key={col} className="px-0.5 py-1.5 text-[10px] font-bold text-muted sm:px-1 sm:py-2 sm:text-xs">
-                  {col}단
-                </th>
+                <th key={col} className="py-2 text-[10px] font-bold text-muted">{col}단</th>
               ))}
-              <th className="px-0.5 py-1.5 text-[10px] font-bold text-muted sm:px-1 sm:py-2 sm:text-xs">기타</th>
             </tr>
           </thead>
           <tbody>
-            {KANA_ROWS.map((row) => {
-              const extraCells = chars.filter((k) => k.row === row && k.col === '');
-              return (
+            {KANA_ROWS.map((row) => (
               <tr key={row}>
-                <td className="whitespace-nowrap px-0.5 py-0.5 text-[10px] font-bold text-accent sm:px-1 sm:py-1 sm:text-xs">{row}</td>
+                <td className="py-0.5 text-xs font-bold text-brand">{row}</td>
                 {KANA_COLS.map((col) => {
-                  const cell = chars.find((k) => k.row === row && k.col === col);
-                  if (!cell) {
-                    return <td key={col} className="px-0.5 py-0.5 sm:px-1 sm:py-1" />;
-                  }
+                  const cell = chars.find((kana) => kana.row === row && kana.col === col);
                   return (
-                    <td key={col} className="px-0.5 py-0.5 sm:px-1 sm:py-1">
-                      <button
-                        onClick={() => speakJapanese(cell.kana)}
-                        className="flex h-11 w-full min-w-0 flex-col items-center justify-center rounded-button border border-border bg-surface shadow-card transition hover:border-accent hover:bg-accent/5 active:scale-95 sm:h-14 sm:min-w-14"
-                        aria-label={`${cell.kana} 발음 듣기`}
-                      >
-                        <span className="font-jp text-sm font-bold leading-none text-ink sm:text-xl">{cell.kana}</span>
-                        <span className="mt-0 text-[8px] font-semibold text-muted sm:mt-0.5 sm:text-[10px]">[{cell.ko}]</span>
-                      </button>
+                    <td key={col} className="p-0.5">
+                      {cell ? renderCell(cell) : <span className="block min-h-11" aria-hidden />}
                     </td>
                   );
                 })}
-                {extraCells.map((cell) => (
-                  <td key={cell.kana} className="px-0.5 py-0.5 sm:px-1 sm:py-1">
-                    <button
-                      onClick={() => speakJapanese(cell.kana)}
-                      className="flex h-11 w-full min-w-0 flex-col items-center justify-center rounded-button border border-border bg-surface shadow-card transition hover:border-accent hover:bg-accent/5 active:scale-95 sm:h-14 sm:min-w-14"
-                      aria-label={`${cell.kana} 발음 듣기`}
-                    >
-                      <span className="font-jp text-sm font-bold leading-none text-ink sm:text-xl">{cell.kana}</span>
-                      <span className="mt-0 text-[8px] font-semibold text-muted sm:mt-0.5 sm:text-[10px]">[{cell.ko}]</span>
-                    </button>
-                  </td>
-                ))}
-                {extraCells.length === 0 && <td className="px-0.5 py-0.5 sm:px-1 sm:py-1" />}
               </tr>
-              );
-            })}
+            ))}
           </tbody>
         </table>
+
+        {extras.length > 0 && (
+          <div className="mt-2 flex items-center gap-2 border-t border-border pt-2">
+            <span className="text-xs font-bold text-muted">그 밖</span>
+            <div className="grid w-16 gap-1">{extras.map((cell) => <div key={cell.kana}>{renderCell(cell)}</div>)}</div>
+          </div>
+        )}
       </div>
     </section>
   );

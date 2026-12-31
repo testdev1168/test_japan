@@ -8,8 +8,8 @@ import { createServer } from 'vite';
 test('N5 화면은 학습 콘텐츠와 AI 초안 및 오답 분석 안내를 표시한다', async (context) => {
   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   context.after(() => server.close());
-  const [hubModule, readingModule, mockModule, resultModule, storageModule, examModule, scoreModule] = await Promise.all([
-    server.ssrLoadModule('/src/components/n5/N5HubView.tsx'),
+  const [grammarModule, readingModule, mockModule, resultModule, storageModule, examModule, scoreModule] = await Promise.all([
+    server.ssrLoadModule('/src/components/n5/GrammarView.tsx'),
     server.ssrLoadModule('/src/components/n5/ReadingView.tsx'),
     server.ssrLoadModule('/src/components/n5/MockExamView.tsx'),
     server.ssrLoadModule('/src/components/n5/MockExamResultView.tsx'),
@@ -25,17 +25,17 @@ test('N5 화면은 학습 콘텐츠와 AI 초안 및 오답 분석 안내를 표
     saveMockExamResult: () => {},
   };
 
-  const hub = renderToString(createElement(hubModule.N5HubView, {
+  const grammar = renderToString(createElement(grammarModule.GrammarView, {
     progress,
     actions,
     showKoreanReading: true,
     onShowKoreanReadingChange: () => {},
   }));
-  assert.ok(hub.includes('N5 종합 학습'));
-  assert.ok(hub.includes('N5 문법·문형'));
-  assert.ok(hub.includes('가나 읽기 표시'));
-  assert.ok(hub.includes('〜は〜です'));
-  assert.ok(hub.includes('AI 생성 초안'));
+  assert.ok(grammar.includes('N5 문법·문형'));
+  assert.ok(grammar.includes('가나 읽기'));
+  assert.ok(grammar.includes('〜は〜です'));
+  assert.ok(grammar.includes('문법 콘텐츠 검수 상태 안내'));
+  assert.ok(!grammar.includes('AI 생성 초안'), '검수 배지는 정보 시트로 이동해야 합니다');
 
   const reading = renderToString(createElement(readingModule.ReadingView, { progress, actions }));
   assert.ok(reading.includes('읽기·듣기 지문'));

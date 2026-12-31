@@ -105,7 +105,7 @@ export function KanaPractice({ chars, onRecordPractice }: KanaPracticeProps) {
         <div className="mt-4 flex justify-center">
           <WordAudioButtons word={audioWord} compact />
         </div>
-        {current.tip && <p className="mt-4 rounded-button bg-surface p-3 text-sm text-muted">💡 {current.tip}</p>}
+        {current.tip && <p className="mt-4 rounded-button bg-surface p-3 text-sm text-muted">{current.tip}</p>}
       </div>
 
       <div>

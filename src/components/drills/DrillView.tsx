@@ -15,22 +15,22 @@ export function DrillView() {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
         <header>
-          <h1 className="text-2xl font-extrabold text-brand">연습 드릴</h1>
+          <h2 className="text-xl font-extrabold text-brand">연습 드릴</h2>
           <p className="mt-1 text-sm text-muted">
             숫자·조수사·지시어·형용사 활용·가나 변환·받아쓰기를 짧은 문제로 반복 연습합니다.
           </p>
         </header>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-3">
           {DRILL_SETS.map((set: DrillSet) => (
-            <Card key={set.kind} className="flex flex-col justify-between gap-4 p-5">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="font-bold text-ink">{set.title}</h2>
-                  <Badge tone="muted">{set.questions.length}문항</Badge>
-                </div>
-                <p className="mt-2 text-sm text-muted">{set.description}</p>
+            <Card key={set.kind} className="p-5">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-extrabold text-ink">{set.title}</h2>
+                <Badge tone="muted">{set.questions.length}문항</Badge>
               </div>
-              <Button type="button" size="sm" onClick={() => drill.start(set.kind)}>시작하기</Button>
+              <p className="mt-2 text-sm leading-6 text-muted">{set.description}</p>
+              <Button type="button" variant="brand" className="mt-4 min-h-11 w-full" onClick={() => drill.start(set.kind)}>
+                시작하기
+              </Button>
             </Card>
           ))}
         </div>

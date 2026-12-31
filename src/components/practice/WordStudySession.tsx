@@ -60,7 +60,7 @@ export function WordStudySession({
   if (finished) {
     return (
       <Card className="mx-auto max-w-xl p-8 text-center">
-        <p className="text-5xl" aria-hidden>🎉</p>
+        <p className="text-3xl font-extrabold text-brand" aria-hidden>完</p>
         <h2 className="mt-4 text-2xl font-extrabold text-brand">단어 카드 학습 완료!</h2>
         <p className="mt-2 text-sm text-muted">{words.length}단어의 발음·쓰기·SRS 평가를 마쳤어요.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -92,7 +92,7 @@ export function WordStudySession({
               aria-label={favorite ? '북마크 해제' : '북마크 추가'}
               aria-pressed={favorite}
             >
-              {favorite ? '★' : '☆'}
+              즐겨찾기
             </button>
           </div>
         </div>

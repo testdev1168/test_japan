@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Volume2 } from 'lucide-react';
 import type { Word } from '@/types';
 import { speakJapanese, stopJapanese } from '@/utils/tts';
 
@@ -50,7 +51,7 @@ export function WordAudioButtons({ word, compact = false }: WordAudioButtonsProp
           className={`rounded-button border border-border bg-surface font-semibold text-ink transition hover:border-accent hover:text-accent ${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}
           aria-label={`${word.japanese} 보통 속도로 듣기`}
         >
-          {playing === 'normal' ? '🔊 재생 중' : '🔊 보통 속도'}
+          <Volume2 size={14} strokeWidth={1.8} aria-hidden className="mr-1 inline" />{playing === 'normal' ? '재생 중' : '보통 속도'}
         </button>
         <button
           type="button"
@@ -58,7 +59,7 @@ export function WordAudioButtons({ word, compact = false }: WordAudioButtonsProp
           className={`rounded-button border border-border bg-surface font-semibold text-ink transition hover:border-accent hover:text-accent ${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}
           aria-label={`${word.japanese} 느린 속도로 듣기`}
         >
-          {playing === 'slow' ? '🐢 재생 중' : '🐢 천천히'}
+          <Volume2 size={14} strokeWidth={1.8} aria-hidden className="mr-1 inline" />{playing === 'slow' ? '재생 중' : '천천히'}
         </button>
       </div>
       {unsupported && word.audioUrl && <p className="mt-2 text-xs text-danger" role="status">오디오 파일을 재생할 수 없어요. 잠시 후 다시 시도해 주세요.</p>}

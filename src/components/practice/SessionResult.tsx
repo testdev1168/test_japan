@@ -1,6 +1,7 @@
 // 문제 풀이 세션의 정답률과 완료 행동을 렌더링하는 컴포넌트
 import type { PracticeResult } from '@/types';
 import { Button } from '@/components/ui/Button';
+import { Sprout, ThumbsUp, Trophy } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 
 interface SessionResultProps {
@@ -15,7 +16,9 @@ export function SessionResult({ results, onExit, onRestart }: SessionResultProps
 
   return (
     <Card className="mx-auto max-w-xl p-6 text-center sm:p-8">
-      <p className="text-5xl" aria-hidden>{accuracy >= 80 ? '🎉' : accuracy >= 50 ? '💪' : '🌱'}</p>
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-badge bg-brand-soft text-brand" aria-hidden>
+        {accuracy >= 80 ? <Trophy size={26} strokeWidth={1.7} /> : accuracy >= 50 ? <ThumbsUp size={26} strokeWidth={1.7} /> : <Sprout size={26} strokeWidth={1.7} />}
+      </span>
       <h2 className="mt-4 text-2xl font-bold text-brand">학습 완료!</h2>
       <p className="mt-2 text-sm text-muted">답안마다 다음 복습일이 새로 계산됐어요.</p>
       <div className="mt-6 grid grid-cols-3 gap-3">

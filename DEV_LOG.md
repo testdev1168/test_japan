@@ -1,5 +1,47 @@
 # 개발 작업 기록
 
+## 2026-12-31 — 정보 구조(IA)·UX 리팩터링
+
+### 1. 작업 요약
+
+- 하단 내비게이션을 6개에서 4개(`홈`·`학습`·`연습`·`단어장`)로 통합하고, `Lucide` 선형 벡터 아이콘 세트로 통일했습니다. 활성 탭은 Filled 아이콘 + 연한 크림슨 필 배경 + 진한 라벨로 구분합니다.
+- 상단 바를 `AppHeader` 하나로 합쳤습니다. 좌측 국기 배지(도형) + 레벨 배지, 우측 `N일 연속` 배지 + 설정 아이콘 1개이며, 홈 본문의 중복 타이틀과 '오늘의 목표' 카드 내부 설정 아이콘은 제거했습니다.
+- 학습 탭을 `가나`·`문법`·`읽기·듣기`·`한자` 세그먼트 탭으로, 연습 탭을 `SRS·퀴즈`·`드릴`·`회화`·`모의시험` 세그먼트 탭으로 재편했습니다. 기존 학습 탭의 `단어 카드·쓰기`, `단어 퀴즈`는 연습 탭으로 옮겼고, N5 문법·읽기·모의시험은 두 탭으로 나눠 배치했습니다.
+- 홈은 오늘의 목표를 원형 링 + 한 줄 텍스트 카드로 축소하고, 복습 대기와 오늘의 추천 학습을 SRS hero 카드로 통합했습니다. 2열 퀵 메뉴([가나표 · 기초 규칙], [오답 노트 · N개 대기])를 추가했습니다.
+- 가나 표에서 비어 있던 '기타' 열을 제거하고 5개 단을 균등 배치했습니다. 표 밖 글자(ん)는 표 아래 '그 밖' 줄로 옮겼습니다.
+- 문법 화면의 `AI 생성 초안 · 자동 검수` 배지를 메인에서 제거하고 정보(i) 버튼 → 바텀시트로 옮겼습니다. 필터 칩은 `flex-nowrap` 가로 스크롤 한 줄로 고정했습니다.
+- 단어장은 검색창 + 필터 버튼(적용 개수 배지) + 한글 발음 토글만 상단에 두고, 카테고리 12개·학습 상태 6개 칩을 `BottomSheet` 안으로 옮겼습니다. 표기가 같은 단어(예: ラーメン)는 가나 표기를 한 번만 표시합니다.
+- 서브 탭 `SegmentTabs`, 필터 칩 `ChipRow`, 바텀시트 `BottomSheet`를 공통 컴포넌트로 만들고 모든 화면이 같은 스타일을 쓰도록 통일했습니다. 버튼·탭 최소 높이를 44px 이상으로 맞췄습니다.
+- 색 토큰을 배경 `#FAF6F1`, 네이비 `#2C3A60`, 크림슨 `#A23B38`, 연한 크림슨 필 `#F7E6E2`로 정리하고, 화면 크롬에 남아 있던 이모지 아이콘을 선형 아이콘으로 교체했습니다.
+- 해시 라우팅을 `#/learn/{kana|grammar|reading|kanji}`, `#/practice/{srs|drills|conversation|mock}`으로 재편하고 `#/kana`·`#/n5/*`·`#/drills` 등 기존 주소를 새 경로로 자동 연결했습니다.
+
+### 2. 수정 파일
+
+- `src/components/layout/menu.ts`, `BottomNav.tsx`, `Sidebar.tsx`, `AppHeader.tsx`(신규), `TopBar.tsx`(삭제)
+- `src/components/ui/SegmentTabs.tsx`, `ChipRow.tsx`, `BottomSheet.tsx`(신규), `Button.tsx`, `JapaneseAudioButtons.tsx`, `KoreanReadingToggle.tsx`
+- `src/components/learn/LearnHubView.tsx`(신규), `src/components/n5/N5HubView.tsx`(삭제), `GrammarView.tsx`, `ReadingView.tsx`
+- `src/components/practice-hub/PracticeHubView.tsx`, `src/components/dashboard/DashboardView.tsx`·`TodayPlan.tsx`·`TodayStudy.tsx`
+- `src/components/kana/KanaChart.tsx`·`KanaPractice.tsx`, `src/components/words/*`, `src/components/practice/*`, `src/components/quiz/*`
+- `src/utils/hash-route.ts`, `src/hooks/useHashRoute.ts`, `src/App.tsx`, `src/globals.css`
+- `tests/menu.test.ts`, `tests/hash-routing.test.ts`(구 n5-routing), `tests/lazy-loading.test.ts`, `tests/components-smoke.test.ts`, `tests/n5-components.test.ts`, `tests/n5-review-component.test.ts`
+- `package.json`·`package-lock.json` — `lucide-react` 추가
+- `README.md`, `DEV_LOG.md`
+
+### 3. 검증 결과
+
+- `npm test` — **151/151 테스트 통과**
+- `npm run build` — TypeScript·Vite·PWA 빌드 성공. 메인 JS **336.80KB**(gzip 99.73KB), `PracticeHubView` **44.62KB**(gzip 13.86KB)·`LearnHubView` **29.12KB**(gzip 8.46KB)
+- `npm run qa:integrity` — `valid: true`, 오류 0건
+- Vite SSR — 홈(중복 타이틀 없음), 학습 탭(가나 표 5개 단), 연습 탭(SRS·드릴·모의시험), 회화·한자 목록이 필수 텍스트를 렌더링하는지 확인
+
+### 4. 주의사항
+
+- 기존 해시 주소는 자동 연결되지만 `#/n5` 계열의 서브 탭 의미는 새 구조로 매핑됩니다(`#/n5/review` → 연습 탭 SRS·퀴즈). 외부에 공유된 링크는 새 주소로 바꾸는 편이 좋습니다.
+- 아이콘 세트로 `lucide-react` 의존성을 추가했습니다. 필요한 아이콘만 번들에 포함되며 메인 JS는 이전 327.47KB에서 336.80KB로 늘었습니다.
+- 레벨 배지는 설정의 학습 수준을 그대로 반영합니다(입문·기초·N5). 디자인 시안의 `N5 ▾`는 N5 수준 사용자의 상태입니다.
+- 44px 최소 높이를 적용하면서 일부 화면의 세로 길이가 늘었습니다. 버튼이 많은 설정·모의시험 안내 화면은 한 화면에 덜 들어옵니다.
+- 색 토큰을 새 팔레트로 교체했으므로 기존 스크린샷과 색감이 다릅니다.
+
 ## 2026-12-31 — 연습 드릴·회화·한자 확장
 
 ### 1. 작업 요약

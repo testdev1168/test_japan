@@ -1,8 +1,7 @@
-// 주소 해시와 앱 화면·N5 서브 탭 상태를 동기화하는 훅
+// 주소 해시와 화면·학습/연습 서브 탭 상태를 동기화하는 훅
 import { useCallback, useEffect, useState } from 'react';
-import type { View } from '@/components/layout/menu';
-import type { N5Tab } from '@/types/n5';
-import { createN5Hash, parseHashRoute } from '@/utils/hash-route';
+import type { LearnTab, PracticeTab, View } from '@/components/layout/menu';
+import { createLearnHash, createPracticeHash, parseHashRoute } from '@/utils/hash-route';
 
 const routeFromHash = () => parseHashRoute(window.location.hash);
 
@@ -16,17 +15,29 @@ export function useHashRoute() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  const goTo = useCallback((target: string) => {
+    if (window.location.hash === target) setRoute(parseHashRoute(target));
+    else window.location.hash = target;
+  }, []);
+
   const navigate = useCallback((nextView: View) => {
-    const target = `#/${nextView}`;
-    if (window.location.hash === target) setRoute(parseHashRoute(target));
-    else window.location.hash = target;
-  }, []);
+    goTo(`#/${nextView}`);
+  }, [goTo]);
 
-  const navigateN5 = useCallback((nextTab: N5Tab) => {
-    const target = createN5Hash(nextTab);
-    if (window.location.hash === target) setRoute(parseHashRoute(target));
-    else window.location.hash = target;
-  }, []);
+  const navigateLearn = useCallback((tab: LearnTab) => {
+    goTo(createLearnHash(tab));
+  }, [goTo]);
 
-  return { view: route.view, n5Tab: route.n5Tab, navigate, navigateN5 };
+  const navigatePractice = useCallback((tab: PracticeTab) => {
+    goTo(createPracticeHash(tab));
+  }, [goTo]);
+
+  return {
+    view: route.view,
+    learnTab: route.learnTab,
+    practiceTab: route.practiceTab,
+    navigate,
+    navigateLearn,
+    navigatePractice,
+  };
 }
