@@ -43,7 +43,7 @@ test('메뉴는 전체 이름과 모바일 짧은 라벨 및 N5 항목을 표시
   assert.equal(sidebar.match(/aria-current="page"/g)?.length, 1);
   assert.ok(bottom.includes('>가나</span>'));
   assert.ok(bottom.includes('>N5</span>'));
-  assert.ok(bottom.includes('grid grid-cols-5'));
+  assert.ok(bottom.includes(`repeat(${menuModule.MENU_ITEMS.length}, minmax(0, 1fr))`));
   assert.ok(bottom.includes('text-center leading-tight'));
   assert.ok(bottom.includes('aria-current="page"'));
   assert.ok(bottom.includes('safe-area-inset-bottom'));

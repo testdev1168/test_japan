@@ -5,17 +5,20 @@ import { GRAMMAR_LESSONS } from '../src/data/n5/grammar.ts';
 import { READING_PASSAGES } from '../src/data/n5/reading.ts';
 import { MOCK_EXAM } from '../src/data/n5/mock-exam.ts';
 
-test('문법 20항목과 40문제는 고유 ID와 정답·해설을 갖는다', () => {
+test('문법 20항목과 44문제는 고유 ID와 정답·해설을 갖는다', () => {
   assert.equal(GRAMMAR_LESSONS.length, 20);
   const questions = GRAMMAR_LESSONS.flatMap((lesson) => lesson.questions);
-  assert.equal(questions.length, 40);
+  assert.equal(questions.length, 44);
   assert.equal(new Set(questions.map((question) => question.id)).size, questions.length);
   for (const lesson of GRAMMAR_LESSONS) {
     assert.equal(lesson.reviewStatus, 'ai_draft');
     assert.ok(lesson.examples.length >= 2, lesson.id);
     for (const example of lesson.examples) assert.ok(example.reading, `${lesson.id} 예문 읽기`);
-    assert.equal(lesson.questions.length, 2, lesson.id);
+    assert.ok(lesson.questions.length >= 2, lesson.id);
   }
+  const nuanced = GRAMMAR_LESSONS.filter((lesson) => lesson.id === 'particle-ga' || lesson.id === 'particle-kara-made');
+  assert.equal(nuanced.length, 2);
+  for (const lesson of nuanced) assert.equal(lesson.questions.length, 4, lesson.id);
   for (const question of questions) {
     assert.match(question.id, /^[a-z0-9-]+$/, question.id);
     assert.ok(question.options.includes(question.answer), question.id);

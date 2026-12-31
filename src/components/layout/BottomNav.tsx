@@ -13,7 +13,7 @@ export function BottomNav({ current, onNavigate }: BottomNavProps) {
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="grid grid-cols-5">
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${MENU_ITEMS.length}, minmax(0, 1fr))` }}>
         {MENU_ITEMS.map((item) => (
           <button
             key={item.view}

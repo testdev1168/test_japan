@@ -31,7 +31,7 @@ const KanaView = lazy(() => import('@/components/kana/KanaView').then((module) =
 const N5HubView = lazy(() => import('@/components/n5/N5HubView').then((module) => ({ default: module.N5HubView })));
 const WordBookView = lazy(() => import('@/components/words/WordBookView').then((module) => ({ default: module.WordBookView })));
 const QuizView = lazy(() => import('@/components/quiz/QuizView').then((module) => ({ default: module.QuizView })));
-const DrillView = lazy(() => import('@/components/drills/DrillView').then((module) => ({ default: module.DrillView })));
+const PracticeHubView = lazy(() => import('@/components/practice-hub/PracticeHubView').then((module) => ({ default: module.PracticeHubView })));
 
 export default function App() {
   const { view, n5Tab, navigate, navigateN5 } = useHashRoute();
@@ -172,9 +172,9 @@ export default function App() {
                 <KanaView onRecordPractice={recordKanaPractice} />
               </ErrorBoundary>
             )}
-            {view === 'drills' && (
-              <ErrorBoundary title="연습 드릴을 표시하지 못했어요" onHome={handleGoHome}>
-                <DrillView />
+            {view === 'practice' && (
+              <ErrorBoundary title="연습 화면을 표시하지 못했어요" onHome={handleGoHome}>
+                <PracticeHubView onRecordKanaPractice={recordKanaPractice} />
               </ErrorBoundary>
             )}
           </Suspense>
